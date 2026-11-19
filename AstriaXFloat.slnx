@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AstriaXFloat.App/AstriaXFloat.App.csproj" />
+    <Project Path="src/AstriaXFloat.Core/AstriaXFloat.Core.csproj" />
+    <Project Path="src/AstriaXFloat.Platform/AstriaXFloat.Platform.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AstriaXFloat.Tests.Unit/AstriaXFloat.Tests.Unit.csproj" />
+  </Folder>
+</Solution>
