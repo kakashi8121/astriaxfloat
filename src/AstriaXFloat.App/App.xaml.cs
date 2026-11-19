@@ -107,6 +107,14 @@ public partial class App : System.Windows.Application
 
         // 9. Show Island Window
         _islandWindow.Show();
+
+        // 10. Smooth Welcome Peek so user immediately sees the Dynamic Island anchored at the top
+        _stateMachine.RequestState(
+            IslandState.HoverPeek,
+            StatePriority.HoverPeek,
+            null,
+            TimeSpan.FromSeconds(2.8));
+
         _logger.Info("AstriaXFloat initialized and displayed successfully.");
     }
 

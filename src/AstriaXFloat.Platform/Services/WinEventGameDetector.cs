@@ -84,12 +84,18 @@ public sealed class WinEventGameDetector : IFullscreenDetector
             if (!User32.GetWindowRect(hwnd, out var windowRect)) return;
 
             // Check if window bounds cover the entire monitor
-            bool isFull = windowRect.Left <= monitorInfo.rcMonitor.Left &&
-                          windowRect.Top <= monitorInfo.rcMonitor.Top &&
-                          windowRect.Right >= monitorInfo.rcMonitor.Right &&
-                          windowRect.Bottom >= monitorInfo.rcMonitor.Bottom;
+            bool coversMonitor = windowRect.Left <= monitorInfo.rcMonitor.Left &&
+                                 windowRect.Top <= monitorInfo.rcMonitor.Top &&
+                                 windowRect.Right >= monitorInfo.rcMonitor.Right &&
+                                 windowRect.Bottom >= monitorInfo.rcMonitor.Bottom;
 
-            // Filter out desktop shell / taskbar
+            int style = (int)User32.GetWindowLongPtr(hwnd, User32.GWL_STYLE);
+            bool hasCaption = (style & User32.WS_CAPTION) == User32.WS_CAPTION;
+
+            // Only borderless windows without standard captions are true fullscreen games/videos
+            bool isFull = coversMonitor && !hasCaption;
+
+            // Filter out desktop shell, taskbar, and our own app
             var titleBuilder = new StringBuilder(256);
             User32.GetWindowText(hwnd, titleBuilder, 256);
             string title = titleBuilder.ToString();
@@ -109,7 +115,7 @@ public sealed class WinEventGameDetector : IFullscreenDetector
                 }
             }
 
-            if (processName is "explorer" or "Progman" or "Shell_TrayWnd")
+            if (processName is "explorer" or "Progman" or "Shell_TrayWnd" or "AstriaXFloat")
             {
                 isFull = false;
             }

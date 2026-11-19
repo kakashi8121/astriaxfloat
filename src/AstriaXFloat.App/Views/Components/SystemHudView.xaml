@@ -22,7 +22,7 @@
 
         <!-- Fluid Progress Bar -->
         <Grid Grid.Column="1" VerticalAlignment="Center" Margin="0,0,10,0" Height="6">
-            <ProgressBar Value="{Binding SystemHud.Value}"
+            <ProgressBar Value="{Binding SystemHud.Value, Mode=OneWay}"
                          Minimum="0"
                          Maximum="100"
                          Height="6"

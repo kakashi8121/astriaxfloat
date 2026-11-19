@@ -73,6 +73,10 @@ public sealed class MediaViewModel : ViewModelBase
             if (_duration.TotalMilliseconds <= 0) return 0.0;
             return Math.Clamp((_position.TotalMilliseconds / _duration.TotalMilliseconds) * 100.0, 0.0, 100.0);
         }
+        set
+        {
+            // Allowed for TwoWay binding compatibility
+        }
     }
 
     public ICommand PlayPauseCommand { get; }

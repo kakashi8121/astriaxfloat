@@ -116,7 +116,7 @@
                                TextTrimming="CharacterEllipsis"
                                Margin="0,1,0,4" />
                     <!-- Progress Bar -->
-                    <ProgressBar Value="{Binding Media.ProgressPercentage}"
+                    <ProgressBar Value="{Binding Media.ProgressPercentage, Mode=OneWay}"
                                  Height="3"
                                  Background="#33FFFFFF"
                                  Foreground="#3B82F6"
