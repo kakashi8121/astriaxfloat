@@ -33,24 +33,24 @@
                            FontFamily="Segoe UI Variable Text, Segoe UI, sans-serif"
                            FontSize="10.5"
                            FontWeight="SemiBold"
-                           Foreground="#9CA3AF"
+                           Foreground="{DynamicResource TextSecondaryBrush}"
                            Margin="0,0,6,0" />
                 <TextBlock Text="• now"
                            FontSize="10"
-                           Foreground="#6B7280" />
+                           Foreground="{DynamicResource TextMutedBrush}" />
             </StackPanel>
 
             <TextBlock Text="{Binding Notification.Title}"
                        FontFamily="Segoe UI Variable Text, Segoe UI, sans-serif"
                        FontWeight="SemiBold"
                        FontSize="12.5"
-                       Foreground="#F9FAFB"
+                       Foreground="{DynamicResource TextPrimaryBrush}"
                        TextTrimming="CharacterEllipsis" />
 
             <TextBlock Text="{Binding Notification.Message}"
                        FontFamily="Segoe UI Variable Text, Segoe UI, sans-serif"
                        FontSize="11"
-                       Foreground="#D1D5DB"
+                       Foreground="{DynamicResource TextSecondaryBrush}"
                        TextTrimming="CharacterEllipsis"
                        TextWrapping="Wrap"
                        MaxHeight="32" />

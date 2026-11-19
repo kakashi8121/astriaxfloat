@@ -6,6 +6,7 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using AstriaXFloat.App.Animations;
+using AstriaXFloat.App.Services;
 using AstriaXFloat.App.Tray;
 using AstriaXFloat.App.ViewModels;
 using AstriaXFloat.Core.Interfaces;
@@ -50,7 +51,8 @@ public partial class IslandWindow : Window
         InitializeComponent();
 
         _viewModel.PropertyChanged += OnViewModelPropertyChanged;
-        _configService.SettingsChanged += (_, _) => Dispatcher.InvokeAsync(UpdatePosition);
+        _configService.SettingsChanged += OnConfigSettingsChanged;
+        ThemeManager.AppearanceChanged += OnThemeAppearanceChanged;
 
         Loaded += OnLoaded;
         SourceInitialized += OnSourceInitialized;
@@ -98,12 +100,25 @@ public partial class IslandWindow : Window
             User32.SWP_NOMOVE | User32.SWP_NOSIZE | User32.SWP_NOACTIVATE | User32.SWP_SHOWWINDOW);
     }
 
-    public void ApplyBackdrop()
+    public void ApplyBackdrop(AppearanceSettings? customAppearance = null)
     {
         if (_hwnd == nint.Zero) return;
-        var settings = _configService.CurrentSettings;
-        bool isDark = settings.Appearance.Theme != AstriaXFloat.Core.Models.ThemeMode.Light;
-        DwmBackdropHelper.ApplyBackdrop(_hwnd, settings.Appearance.Backdrop, isDark);
+        var appearance = customAppearance ?? _configService.CurrentSettings.Appearance;
+        bool isDark = !ThemeManager.IsEffectiveLightTheme(appearance);
+        DwmBackdropHelper.ApplyBackdrop(_hwnd, appearance.Backdrop, isDark);
+    }
+
+    private void OnConfigSettingsChanged(object? sender, AppSettings s) => Dispatcher.InvokeAsync(() => OnSettingsUpdated(s.Appearance));
+    private void OnThemeAppearanceChanged(AppearanceSettings appearance) => Dispatcher.InvokeAsync(() => OnSettingsUpdated(appearance));
+
+    private void OnSettingsUpdated(AppearanceSettings appearance)
+    {
+        UpdatePosition();
+        ApplyBackdrop(appearance);
+        if (_viewModel.IsExpanded)
+        {
+            AnimateDimensions(_viewModel.TargetWidth, _viewModel.TargetHeight, appearance.CornerRadius);
+        }
     }
 
     public void UpdatePosition()
@@ -223,9 +238,31 @@ public partial class IslandWindow : Window
         IslandBorder.BeginAnimation(Border.CornerRadiusProperty, radiusAnim);
     }
 
-    private void IslandBorder_MouseEnter(object sender, MouseEventArgs e) => _viewModel.OnMouseEnter();
+    private void IslandBorder_MouseEnter(object sender, MouseEventArgs e)
+    {
+        if (_configService.CurrentSettings.Appearance.ShowGlowOnHover)
+        {
+            var haloColor = ThemeManager.DeriveAccentPalette(_configService.CurrentSettings.Appearance.AccentColorHex).Halo;
+            IslandBorder.Effect = new System.Windows.Media.Effects.DropShadowEffect
+            {
+                BlurRadius = 36,
+                Color = haloColor,
+                Opacity = 0.55,
+                ShadowDepth = 2,
+                Direction = 270
+            };
+        }
+        _viewModel.OnMouseEnter();
+    }
 
-    private void IslandBorder_MouseLeave(object sender, MouseEventArgs e) => _viewModel.OnMouseLeave();
+    private void IslandBorder_MouseLeave(object sender, MouseEventArgs e)
+    {
+        if (_configService.CurrentSettings.Appearance.ShowGlowOnHover)
+        {
+            IslandBorder.SetResourceReference(EffectProperty, "IslandShadowEffect");
+        }
+        _viewModel.OnMouseLeave();
+    }
 
     private void IslandBorder_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
@@ -288,6 +325,8 @@ public partial class IslandWindow : Window
     protected override void OnClosed(EventArgs e)
     {
         _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
+        _configService.SettingsChanged -= OnConfigSettingsChanged;
+        ThemeManager.AppearanceChanged -= OnThemeAppearanceChanged;
         _trayController?.Dispose();
         _hotkeyService.UnregisterHotkeys(_hwnd);
         _hwndSource?.RemoveHook(WndProc);

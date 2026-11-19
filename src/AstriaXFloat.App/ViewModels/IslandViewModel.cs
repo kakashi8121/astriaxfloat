@@ -4,7 +4,7 @@ using AstriaXFloat.Core.Models;
 
 namespace AstriaXFloat.App.ViewModels;
 
-public sealed class IslandViewModel : ViewModelBase
+public sealed class IslandViewModel : ViewModelBase, IDisposable
 {
     private readonly IConfigService _configService;
     private readonly IIslandStateMachine _stateMachine;
@@ -18,6 +18,7 @@ public sealed class IslandViewModel : ViewModelBase
     private string _compactDate = DateTime.Now.ToString("ddd, MMM d");
     private bool _isHovered;
     private bool _isVisible = true;
+    private AppearanceSettings _currentAppearance;
 
     private readonly DispatcherTimer _clockTimer;
     private readonly DispatcherTimer _leaveDebounceTimer;
@@ -117,6 +118,9 @@ public sealed class IslandViewModel : ViewModelBase
 
         _stateMachine.StateChanged += OnStateMachineChanged;
         _configService.SettingsChanged += OnSettingsChanged;
+        AstriaXFloat.App.Services.ThemeManager.AppearanceChanged += OnAppearanceChanged;
+
+        _currentAppearance = configService.CurrentSettings.Appearance;
 
         // True 0% Idle CPU clock timer: Aligns to exact minute boundary
         _clockTimer = new DispatcherTimer(DispatcherPriority.Background);
@@ -174,6 +178,13 @@ public sealed class IslandViewModel : ViewModelBase
 
     private void OnSettingsChanged(object? sender, AppSettings e)
     {
+        _currentAppearance = e.Appearance;
+        System.Windows.Application.Current?.Dispatcher.InvokeAsync(UpdateDimensionsForCurrentState);
+    }
+
+    private void OnAppearanceChanged(AppearanceSettings e)
+    {
+        _currentAppearance = e;
         System.Windows.Application.Current?.Dispatcher.InvokeAsync(UpdateDimensionsForCurrentState);
     }
 
@@ -255,9 +266,18 @@ public sealed class IslandViewModel : ViewModelBase
             IslandState.SystemHud => (240.0, 44.0, 22.0),
             IslandState.Notification => (380.0, 64.0, 20.0),
             // Multi-widget board matching photos
-            IslandState.Expanded => (710.0, 250.0, 24.0),
+            IslandState.Expanded => (710.0, 250.0, _currentAppearance.CornerRadius),
             IslandState.Hidden => (0.0, 0.0, 0.0),
             _ => (behavior.IdleWidth, behavior.IdleHeight, behavior.IdleHeight / 2.0)
         };
+    }
+
+    public void Dispose()
+    {
+        _stateMachine.StateChanged -= OnStateMachineChanged;
+        _configService.SettingsChanged -= OnSettingsChanged;
+        AstriaXFloat.App.Services.ThemeManager.AppearanceChanged -= OnAppearanceChanged;
+        _clockTimer.Stop();
+        _leaveDebounceTimer.Stop();
     }
 }

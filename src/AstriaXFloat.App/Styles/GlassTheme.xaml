@@ -99,7 +99,7 @@
     <!-- Glass Button Style -->
     <Style x:Key="GlassButtonStyle" TargetType="Button">
         <Setter Property="Background" Value="#1AFFFFFF" />
-        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
         <Setter Property="BorderBrush" Value="#26FFFFFF" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Padding" Value="12,6" />
@@ -139,7 +139,7 @@
     <!-- Mini Circle Action Button -->
     <Style x:Key="MiniCircleButtonStyle" TargetType="Button">
         <Setter Property="Background" Value="#1FFFFFFF" />
-        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
         <Setter Property="BorderBrush" Value="#26FFFFFF" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Width" Value="26" />

@@ -1,12 +1,16 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
+using System.Text.RegularExpressions;
 using System.Windows.Input;
 using AstriaXFloat.App.Services;
 using AstriaXFloat.Core.Interfaces;
 using AstriaXFloat.Core.Models;
 using AstriaXFloat.Core.Services;
+using CoreThemeMode = AstriaXFloat.Core.Models.ThemeMode;
 
 namespace AstriaXFloat.App.ViewModels;
+
+public sealed record ColorPresetItem(string Name, string Hex, string BorderColor);
 
 public sealed class SettingsViewModel : ViewModelBase
 {
@@ -28,6 +32,11 @@ public sealed class SettingsViewModel : ViewModelBase
     private double _glassOpacity = 0.85;
     private double _borderOpacity = 0.25;
     private bool _showGlowOnHover = true;
+    private CoreThemeMode _selectedTheme = CoreThemeMode.Auto;
+    private BackdropType _selectedBackdrop = BackdropType.Acrylic;
+    private string _accentColorHex = "#B8C58D";
+    private string _customHexInput = "#B8C58D";
+    private string _hexValidationMessage = string.Empty;
 
     // Behavior
     private double _verticalOffset = 10.0;
@@ -87,26 +96,141 @@ public sealed class SettingsViewModel : ViewModelBase
     public double CornerRadius
     {
         get => _cornerRadius;
-        set => SetProperty(ref _cornerRadius, value);
+        set
+        {
+            if (SetProperty(ref _cornerRadius, value))
+            {
+                OnPropertyChanged(nameof(CornerRadiusText));
+                ApplyLivePreview();
+            }
+        }
     }
 
     public double GlassOpacity
     {
         get => _glassOpacity;
-        set => SetProperty(ref _glassOpacity, value);
+        set
+        {
+            if (SetProperty(ref _glassOpacity, value))
+            {
+                OnPropertyChanged(nameof(GlassOpacityText));
+                ApplyLivePreview();
+            }
+        }
     }
 
     public double BorderOpacity
     {
         get => _borderOpacity;
-        set => SetProperty(ref _borderOpacity, value);
+        set
+        {
+            if (SetProperty(ref _borderOpacity, value))
+            {
+                OnPropertyChanged(nameof(BorderOpacityText));
+                ApplyLivePreview();
+            }
+        }
     }
 
     public bool ShowGlowOnHover
     {
         get => _showGlowOnHover;
-        set => SetProperty(ref _showGlowOnHover, value);
+        set
+        {
+            if (SetProperty(ref _showGlowOnHover, value))
+            {
+                ApplyLivePreview();
+            }
+        }
     }
+
+    public CoreThemeMode SelectedTheme
+    {
+        get => _selectedTheme;
+        set
+        {
+            if (SetProperty(ref _selectedTheme, value))
+            {
+                OnPropertyChanged(nameof(IsAutoTheme));
+                OnPropertyChanged(nameof(IsDarkTheme));
+                OnPropertyChanged(nameof(IsLightTheme));
+                ApplyLivePreview();
+            }
+        }
+    }
+
+    public bool IsAutoTheme => SelectedTheme == CoreThemeMode.Auto;
+    public bool IsDarkTheme => SelectedTheme == CoreThemeMode.Dark;
+    public bool IsLightTheme => SelectedTheme == CoreThemeMode.Light;
+
+    public BackdropType SelectedBackdrop
+    {
+        get => _selectedBackdrop;
+        set
+        {
+            if (SetProperty(ref _selectedBackdrop, value))
+            {
+                OnPropertyChanged(nameof(IsAcrylicBackdrop));
+                OnPropertyChanged(nameof(IsMicaBackdrop));
+                OnPropertyChanged(nameof(IsFrostedBackdrop));
+                OnPropertyChanged(nameof(IsSolidBackdrop));
+                ApplyLivePreview();
+            }
+        }
+    }
+
+    public bool IsAcrylicBackdrop => SelectedBackdrop == BackdropType.Acrylic;
+    public bool IsMicaBackdrop => SelectedBackdrop == BackdropType.Mica;
+    public bool IsFrostedBackdrop => SelectedBackdrop == BackdropType.FrostedShader;
+    public bool IsSolidBackdrop => SelectedBackdrop == BackdropType.TranslucentSolid;
+
+    public string AccentColorHex
+    {
+        get => _accentColorHex;
+        set
+        {
+            if (SetProperty(ref _accentColorHex, value))
+            {
+                ApplyLivePreview();
+            }
+        }
+    }
+
+    public string CustomHexInput
+    {
+        get => _customHexInput;
+        set
+        {
+            if (SetProperty(ref _customHexInput, value))
+            {
+                ValidateAndApplyCustomHex(value, livePreview: true);
+            }
+        }
+    }
+
+    public string HexValidationMessage
+    {
+        get => _hexValidationMessage;
+        private set => SetProperty(ref _hexValidationMessage, value);
+    }
+
+    public bool IsHexValid => !string.IsNullOrEmpty(_hexValidationMessage) && _hexValidationMessage.StartsWith("✓");
+
+    public string CornerRadiusText => $"{CornerRadius:F0} px";
+    public string GlassOpacityText => $"{GlassOpacity * 100:F0}%";
+    public string BorderOpacityText => $"{BorderOpacity * 100:F0}%";
+
+    public IReadOnlyList<ColorPresetItem> PresetColors { get; } = new List<ColorPresetItem>
+    {
+        new("Sage Olive", "#B8C58D", "#D4E0B0"),
+        new("Electric Blue", "#38BDF8", "#7DD3FC"),
+        new("Emerald Mint", "#10B981", "#34D399"),
+        new("Cyber Purple", "#A855F7", "#C084FC"),
+        new("Sunset Amber", "#F59E0B", "#FBBF24"),
+        new("Rose Gold", "#F43F5E", "#FB7185"),
+        new("Aqua Azure", "#06B6D4", "#22D3EE"),
+        new("Obsidian White", "#E2E8F0", "#FFFFFF")
+    };
 
     // Behavior Properties
     public double VerticalOffset
@@ -306,11 +430,55 @@ public sealed class SettingsViewModel : ViewModelBase
     public ICommand FilterCategoryCommand { get; }
     public ICommand TogglePluginCommand { get; }
     public ICommand RunPluginCommand { get; }
+    public ICommand SelectThemeCommand { get; }
+    public ICommand SelectBackdropCommand { get; }
+    public ICommand SelectPresetColorCommand { get; }
+    public ICommand ApplyCustomHexCommand { get; }
 
     public SettingsViewModel(IConfigService configService, ILogService? logger = null)
     {
         _configService = configService;
         _logger = logger;
+
+        SelectPresetColorCommand = new RelayCommand(colorParam =>
+        {
+            string? hex = (colorParam as ColorPresetItem)?.Hex ?? colorParam?.ToString();
+            if (!string.IsNullOrWhiteSpace(hex))
+            {
+                CustomHexInput = hex;
+                AccentColorHex = hex;
+                StatusMessage = $"Accent color updated to {hex}";
+            }
+        });
+
+        SelectThemeCommand = new RelayCommand(themeParam =>
+        {
+            if (themeParam is CoreThemeMode tm)
+            {
+                SelectedTheme = tm;
+            }
+            else if (Enum.TryParse<CoreThemeMode>(themeParam?.ToString(), out var parsedTm))
+            {
+                SelectedTheme = parsedTm;
+            }
+        });
+
+        SelectBackdropCommand = new RelayCommand(bdParam =>
+        {
+            if (bdParam is BackdropType bt)
+            {
+                SelectedBackdrop = bt;
+            }
+            else if (Enum.TryParse<BackdropType>(bdParam?.ToString(), out var parsedBt))
+            {
+                SelectedBackdrop = parsedBt;
+            }
+        });
+
+        ApplyCustomHexCommand = new RelayCommand(_ =>
+        {
+            ValidateAndApplyCustomHex(CustomHexInput, livePreview: true);
+        });
 
         FilterCategoryCommand = new RelayCommand(catParam =>
         {
@@ -367,6 +535,11 @@ public sealed class SettingsViewModel : ViewModelBase
         _glassOpacity = s.Appearance.GlassOpacity;
         _borderOpacity = s.Appearance.BorderOpacity;
         _showGlowOnHover = s.Appearance.ShowGlowOnHover;
+        _selectedTheme = s.Appearance.Theme;
+        _selectedBackdrop = s.Appearance.Backdrop;
+        _accentColorHex = string.IsNullOrWhiteSpace(s.Appearance.AccentColorHex) ? "#B8C58D" : s.Appearance.AccentColorHex;
+        _customHexInput = _accentColorHex;
+        ThemeManager.ApplyAppearance(s.Appearance);
 
         // Behavior
         _verticalOffset = s.Behavior.VerticalOffset;
@@ -438,6 +611,57 @@ public sealed class SettingsViewModel : ViewModelBase
         FilteredPlugins = new ObservableCollection<PluginItem>(filtered);
     }
 
+    private void ApplyLivePreview()
+    {
+        var tempAppearance = new AppearanceSettings
+        {
+            CornerRadius = _cornerRadius,
+            GlassOpacity = _glassOpacity,
+            BorderOpacity = _borderOpacity,
+            ShowGlowOnHover = _showGlowOnHover,
+            Theme = _selectedTheme,
+            Backdrop = _selectedBackdrop,
+            AccentColorHex = _accentColorHex
+        };
+        ThemeManager.ApplyAppearance(tempAppearance);
+    }
+
+    private void ValidateAndApplyCustomHex(string? input, bool livePreview)
+    {
+        if (string.IsNullOrWhiteSpace(input))
+        {
+            HexValidationMessage = "Enter #RRGGBB";
+            OnPropertyChanged(nameof(IsHexValid));
+            return;
+        }
+
+        string raw = input.Trim().TrimStart('#');
+        if (raw.Length != 3 && raw.Length != 6 && raw.Length != 8)
+        {
+            HexValidationMessage = "Format: #RRGGBB";
+            OnPropertyChanged(nameof(IsHexValid));
+            return;
+        }
+
+        if (!Regex.IsMatch(raw, "^[0-9a-fA-F]+$"))
+        {
+            HexValidationMessage = "Invalid hex code";
+            OnPropertyChanged(nameof(IsHexValid));
+            return;
+        }
+
+        HexValidationMessage = "✓ Valid";
+        OnPropertyChanged(nameof(IsHexValid));
+        string formattedHex = "#" + raw.ToUpperInvariant();
+        _accentColorHex = formattedHex;
+        OnPropertyChanged(nameof(AccentColorHex));
+
+        if (livePreview)
+        {
+            ApplyLivePreview();
+        }
+    }
+
     public AppSettings BuildSettings()
     {
         var current = _configService.CurrentSettings;
@@ -450,7 +674,10 @@ public sealed class SettingsViewModel : ViewModelBase
                 CornerRadius = _cornerRadius,
                 GlassOpacity = _glassOpacity,
                 BorderOpacity = _borderOpacity,
-                ShowGlowOnHover = _showGlowOnHover
+                ShowGlowOnHover = _showGlowOnHover,
+                Theme = _selectedTheme,
+                Backdrop = _selectedBackdrop,
+                AccentColorHex = _accentColorHex
             },
             Behavior = current.Behavior with
             {
@@ -507,6 +734,7 @@ public sealed class SettingsViewModel : ViewModelBase
     {
         var defaults = _configService.ResetToDefaults();
         LoadFromSettings(defaults);
+        _ = SaveSettingsAsync();
         StatusMessage = "Reset to default settings.";
     }
 

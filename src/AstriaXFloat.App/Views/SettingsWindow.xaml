@@ -85,21 +85,213 @@
                         </Style>
                     </ScrollViewer.Style>
                     <StackPanel>
-                        <TextBlock Text="Appearance &amp; Glass V2" FontSize="16" FontWeight="SemiBold" Foreground="#F9FAFB" Margin="0,0,0,14" />
+                        <!-- Header -->
+                        <TextBlock Text="Appearance &amp; Glass V2" FontSize="17" FontWeight="Bold" Foreground="#F9FAFB" Margin="0,0,0,4" />
+                        <TextBlock Text="Customize Glassmorphism, theme mode, desktop backdrop, and dynamic UI colors in real time." FontSize="11.5" Foreground="#9CA3AF" Margin="0,0,0,14" />
 
-                        <TextBlock Text="Corner Radius" FontWeight="Medium" Margin="0,0,0,4" />
-                        <Slider Minimum="12" Maximum="28" Value="{Binding CornerRadius, Mode=TwoWay}" Margin="0,0,0,14" />
+                        <!-- Live Preview Notification Pill -->
+                        <Border Background="#1C2618" BorderBrush="#38542A" BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,0,0,14">
+                            <TextBlock Text="✨ Changes apply instantly to the floating Dynamic Island at the top of your desktop." FontSize="11" Foreground="#86EFAC" />
+                        </Border>
 
-                        <TextBlock Text="Glass Opacity" FontWeight="Medium" Margin="0,0,0,4" />
-                        <Slider Minimum="0.5" Maximum="1.0" Value="{Binding GlassOpacity, Mode=TwoWay}" Margin="0,0,0,14" />
+                        <!-- Theme Selection -->
+                        <TextBlock Text="Theme Mode" FontWeight="SemiBold" FontSize="12.5" Foreground="#E5E7EB" Margin="0,0,0,6" />
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                            <Button Content="🌓 Auto" Command="{Binding SelectThemeCommand}" CommandParameter="Auto"
+                                    Padding="14,6" Margin="0,0,8,0">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource GlassButtonStyle}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsAutoTheme}" Value="True">
+                                                <Setter Property="BorderBrush" Value="{DynamicResource AccentSageBrush}" />
+                                                <Setter Property="Background" Value="#33FFFFFF" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                            <Button Content="🌙 Dark" Command="{Binding SelectThemeCommand}" CommandParameter="Dark"
+                                    Padding="14,6" Margin="0,0,8,0">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource GlassButtonStyle}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsDarkTheme}" Value="True">
+                                                <Setter Property="BorderBrush" Value="{DynamicResource AccentSageBrush}" />
+                                                <Setter Property="Background" Value="#33FFFFFF" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                            <Button Content="☀️ Light" Command="{Binding SelectThemeCommand}" CommandParameter="Light"
+                                    Padding="14,6">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource GlassButtonStyle}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsLightTheme}" Value="True">
+                                                <Setter Property="BorderBrush" Value="{DynamicResource AccentSageBrush}" />
+                                                <Setter Property="Background" Value="#33FFFFFF" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                        </StackPanel>
 
-                        <TextBlock Text="Border Opacity" FontWeight="Medium" Margin="0,0,0,4" />
-                        <Slider Minimum="0.1" Maximum="0.6" Value="{Binding BorderOpacity, Mode=TwoWay}" Margin="0,0,0,14" />
+                        <!-- Backdrop Blur Type -->
+                        <TextBlock Text="Desktop Window Backdrop (Windows 11 / 10)" FontWeight="SemiBold" FontSize="12.5" Foreground="#E5E7EB" Margin="0,0,0,6" />
+                        <WrapPanel Margin="0,0,0,14">
+                            <Button Content="Acrylic Blur" Command="{Binding SelectBackdropCommand}" CommandParameter="Acrylic"
+                                    Padding="12,5" Margin="0,0,6,6">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource GlassButtonStyle}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsAcrylicBackdrop}" Value="True">
+                                                <Setter Property="BorderBrush" Value="{DynamicResource AccentSageBrush}" />
+                                                <Setter Property="Background" Value="#33FFFFFF" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                            <Button Content="Mica Glass" Command="{Binding SelectBackdropCommand}" CommandParameter="Mica"
+                                    Padding="12,5" Margin="0,0,6,6">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource GlassButtonStyle}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsMicaBackdrop}" Value="True">
+                                                <Setter Property="BorderBrush" Value="{DynamicResource AccentSageBrush}" />
+                                                <Setter Property="Background" Value="#33FFFFFF" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                            <Button Content="Frosted Shader" Command="{Binding SelectBackdropCommand}" CommandParameter="FrostedShader"
+                                    Padding="12,5" Margin="0,0,6,6">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource GlassButtonStyle}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsFrostedBackdrop}" Value="True">
+                                                <Setter Property="BorderBrush" Value="{DynamicResource AccentSageBrush}" />
+                                                <Setter Property="Background" Value="#33FFFFFF" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                            <Button Content="Translucent Solid" Command="{Binding SelectBackdropCommand}" CommandParameter="TranslucentSolid"
+                                    Padding="12,5" Margin="0,0,6,6">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource GlassButtonStyle}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsSolidBackdrop}" Value="True">
+                                                <Setter Property="BorderBrush" Value="{DynamicResource AccentSageBrush}" />
+                                                <Setter Property="Background" Value="#33FFFFFF" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                        </WrapPanel>
+
+                        <!-- Slider: Corner Radius -->
+                        <DockPanel Margin="0,0,0,4">
+                            <TextBlock Text="Corner Radius" FontWeight="Medium" Foreground="#D1D5DB" DockPanel.Dock="Left" />
+                            <TextBlock Text="{Binding CornerRadiusText}" FontWeight="Bold" Foreground="#86EFAC" HorizontalAlignment="Right" DockPanel.Dock="Right" />
+                        </DockPanel>
+                        <Slider Minimum="10" Maximum="32" Value="{Binding CornerRadius, Mode=TwoWay}" Margin="0,0,0,14" />
+
+                        <!-- Slider: Glass Opacity -->
+                        <DockPanel Margin="0,0,0,4">
+                            <TextBlock Text="Glass Opacity (Translucency)" FontWeight="Medium" Foreground="#D1D5DB" DockPanel.Dock="Left" />
+                            <TextBlock Text="{Binding GlassOpacityText}" FontWeight="Bold" Foreground="#86EFAC" HorizontalAlignment="Right" DockPanel.Dock="Right" />
+                        </DockPanel>
+                        <Slider Minimum="0.20" Maximum="1.0" Value="{Binding GlassOpacity, Mode=TwoWay}" Margin="0,0,0,14" />
+
+                        <!-- Slider: Border Opacity -->
+                        <DockPanel Margin="0,0,0,4">
+                            <TextBlock Text="Border Highlight Intensity (Specular Rim)" FontWeight="Medium" Foreground="#D1D5DB" DockPanel.Dock="Left" />
+                            <TextBlock Text="{Binding BorderOpacityText}" FontWeight="Bold" Foreground="#86EFAC" HorizontalAlignment="Right" DockPanel.Dock="Right" />
+                        </DockPanel>
+                        <Slider Minimum="0.05" Maximum="0.80" Value="{Binding BorderOpacity, Mode=TwoWay}" Margin="0,0,0,14" />
 
                         <CheckBox Content="Enable Ambient Glow on Hover"
                                   IsChecked="{Binding ShowGlowOnHover, Mode=TwoWay}"
                                   Foreground="#D1D5DB"
-                                  Margin="0,0,0,12" />
+                                  Margin="0,0,0,16" />
+
+                        <!-- Divider -->
+                        <Border Height="1" Background="#1FFFFFFF" Margin="0,0,0,16" />
+
+                        <!-- CUSTOM COLOR CHANGER -->
+                        <TextBlock Text="🎨 Custom Color Changer &amp; Accent Glow" FontSize="14.5" FontWeight="Bold" Foreground="#F9FAFB" Margin="0,0,0,4" />
+                        <TextBlock Text="Choose a curated luxury palette preset or specify any custom hex color." FontSize="11" Foreground="#9CA3AF" Margin="0,0,0,12" />
+
+                        <!-- Curated Preset Chips -->
+                        <ItemsControl ItemsSource="{Binding PresetColors}" Margin="0,0,0,12">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Command="{Binding DataContext.SelectPresetColorCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                            CommandParameter="{Binding}"
+                                            Style="{StaticResource MiniIconButtonStyle}"
+                                            Margin="0,0,8,8">
+                                        <Border Background="#1AFFFFFF" BorderBrush="#33FFFFFF" BorderThickness="1" CornerRadius="8" Padding="10,6">
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Ellipse Width="14" Height="14" Fill="{Binding Hex}" Margin="0,0,8,0" Stroke="{Binding BorderColor}" StrokeThickness="1" />
+                                                <TextBlock Text="{Binding Name}" FontSize="11.5" Foreground="#F3F4F6" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Border>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <!-- Custom Hex Input Row -->
+                        <Border Background="#161822" BorderBrush="#26FFFFFF" BorderThickness="1" CornerRadius="8" Padding="12,10" Margin="0,0,0,10">
+                            <DockPanel VerticalAlignment="Center">
+                                <TextBlock Text="Custom Hex:" FontWeight="Medium" Foreground="#D1D5DB" VerticalAlignment="Center" Margin="0,0,10,0" DockPanel.Dock="Left" />
+                                
+                                <!-- Active Color Preview Swatch -->
+                                <Border Width="28" Height="28" CornerRadius="6" Background="{Binding AccentColorHex}" BorderBrush="#4DFFFFFF" BorderThickness="1" Margin="0,0,10,0" DockPanel.Dock="Left" />
+
+                                <TextBox Text="{Binding CustomHexInput, UpdateSourceTrigger=PropertyChanged}"
+                                         Width="100" Height="28"
+                                         VerticalContentAlignment="Center"
+                                         HorizontalContentAlignment="Center"
+                                         Background="#1F2333" Foreground="#F3F4F6"
+                                         BorderBrush="#40FFFFFF" BorderThickness="1"
+                                         FontFamily="Consolas, monospace" FontSize="12.5"
+                                         Margin="0,0,10,0" DockPanel.Dock="Left" />
+
+                                <Button Content="Apply"
+                                        Command="{Binding ApplyCustomHexCommand}"
+                                        Style="{StaticResource GlassButtonStyle}"
+                                        Padding="12,4"
+                                        DockPanel.Dock="Left" Margin="0,0,10,0" />
+
+                                <TextBlock Text="{Binding HexValidationMessage}"
+                                           FontSize="11"
+                                           VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="#F87171" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsHexValid}" Value="True">
+                                                    <Setter Property="Foreground" Value="#34D399" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </DockPanel>
+                        </Border>
                     </StackPanel>
                 </ScrollViewer>
 

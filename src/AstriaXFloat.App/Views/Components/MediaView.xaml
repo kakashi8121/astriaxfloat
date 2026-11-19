@@ -45,13 +45,13 @@
                        FontFamily="Segoe UI Variable Text, Segoe UI, sans-serif"
                        FontWeight="SemiBold"
                        FontSize="11.5"
-                       Foreground="#F9FAFB"
+                       Foreground="{DynamicResource TextPrimaryBrush}"
                        TextTrimming="CharacterEllipsis"
                        MaxWidth="140" />
             <TextBlock Text="{Binding Media.Artist}"
                        FontFamily="Segoe UI Variable Text, Segoe UI, sans-serif"
                        FontSize="10"
-                       Foreground="#9CA3AF"
+                       Foreground="{DynamicResource TextSecondaryBrush}"
                        TextTrimming="CharacterEllipsis"
                        MaxWidth="140" />
         </StackPanel>

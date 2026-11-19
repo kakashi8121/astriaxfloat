@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Threading;
 using System.Windows;
+using AstriaXFloat.App.Services;
 using AstriaXFloat.App.ViewModels;
 using AstriaXFloat.App.Views;
 using AstriaXFloat.Core.Interfaces;
@@ -66,6 +67,9 @@ public partial class App : System.Windows.Application
 
         _configService = new ResilientConfigService(logger: _logger);
         _stateMachine = new IslandStateMachine(_logger);
+
+        // Apply saved theme, accent color, and glass opacity to resources
+        ThemeManager.ApplyAppearance(_configService.CurrentSettings.Appearance);
 
         // 4. Initialize Platform Services
         _mediaService = new WinRtMediaMonitorService(_logger);
