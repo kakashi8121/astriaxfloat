@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:views="clr-namespace:AstriaXFloat.App.Views.Components"
         Title="AstriaXFloat Dynamic Island"
+        Icon="pack://application:,,,/Assets/app.ico"
         Width="520" Height="220"
         WindowStyle="None"
         AllowsTransparency="True"

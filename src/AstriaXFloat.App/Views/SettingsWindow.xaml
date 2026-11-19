@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:models="clr-namespace:AstriaXFloat.Core.Models;assembly=AstriaXFloat.Core"
         Title="AstriaXFloat Settings"
+        Icon="pack://application:,,,/Assets/app.ico"
         Width="780" Height="540"
         WindowStartupLocation="CenterScreen"
         Background="#12131A"
@@ -21,11 +22,17 @@
             <DockPanel Margin="14,16">
                 <!-- Branding Header -->
                 <StackPanel DockPanel.Dock="Top" Margin="0,0,0,20">
-                    <TextBlock Text="AstriaXFloat"
-                               FontFamily="Segoe UI Variable Display, Segoe UI, sans-serif"
-                               FontSize="18"
-                               FontWeight="Bold"
-                               Foreground="#60A5FA" />
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                        <Border Width="26" Height="26" CornerRadius="6" Margin="0,0,8,0" ClipToBounds="True">
+                            <Image Source="pack://application:,,,/Assets/logo.png" Stretch="UniformToFill" />
+                        </Border>
+                        <TextBlock Text="AstriaXFloat"
+                                   FontFamily="Segoe UI Variable Display, Segoe UI, sans-serif"
+                                   FontSize="17"
+                                   FontWeight="Bold"
+                                   Foreground="#60A5FA"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
                     <TextBlock Text="Dynamic Island Settings"
                                FontSize="11"
                                Foreground="#9CA3AF" />
@@ -398,6 +405,18 @@
                         </Style>
                     </ScrollViewer.Style>
                     <StackPanel>
+                        <!-- Cover Art Card -->
+                        <Border Height="130" CornerRadius="12" Margin="0,0,0,16" ClipToBounds="True" Background="#181A24">
+                            <Grid>
+                                <Image Source="pack://application:,,,/Assets/logo.png" Stretch="UniformToFill" />
+                                <Border Background="#66000000" />
+                                <StackPanel VerticalAlignment="Bottom" Margin="16,12">
+                                    <TextBlock Text="AstriaXFloat" FontSize="22" FontWeight="Bold" Foreground="#FFFFFF" />
+                                    <TextBlock Text="Dynamic Windows Experience • Glass V2" FontSize="12.5" Foreground="#E0E7FF" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
                         <TextBlock Text="About AstriaXFloat" FontSize="18" FontWeight="Bold" Foreground="#60A5FA" Margin="0,0,0,4" />
                         <TextBlock Text="Dynamic Windows Experience" FontSize="12.5" Foreground="#9CA3AF" Margin="0,0,0,16" />
 

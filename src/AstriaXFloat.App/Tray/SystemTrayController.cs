@@ -49,6 +49,12 @@ public sealed class SystemTrayController : IDisposable
     [DllImport("user32.dll", SetLastError = true)]
     private static extern nint LoadIcon(nint hInstance, nint lpIconName);
 
+    [DllImport("shell32.dll", CharSet = CharSet.Auto)]
+    private static extern int ExtractIconEx(string lpszFile, int nIconIndex, out nint phiconLarge, out nint phiconSmall, int nIcons);
+
+    [DllImport("user32.dll", SetLastError = true, CharSet = CharSet.Auto)]
+    private static extern nint LoadImage(nint hInst, string lpszName, uint uType, int cxDesired, int cyDesired, uint fuLoad);
+
     [DllImport("user32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool DestroyIcon(nint hIcon);
@@ -85,8 +91,35 @@ public sealed class SystemTrayController : IDisposable
     {
         if (_hwnd == nint.Zero) return;
 
-        // Load standard application icon or default system icon
-        nint hIcon = LoadIcon(nint.Zero, (nint)32512 /* IDI_APPLICATION */);
+        nint hIcon = nint.Zero;
+        try
+        {
+            string? procPath = Environment.ProcessPath;
+            if (!string.IsNullOrEmpty(procPath) && System.IO.File.Exists(procPath))
+            {
+                if (ExtractIconEx(procPath, 0, out _, out nint hSmall, 1) > 0 && hSmall != nint.Zero)
+                {
+                    hIcon = hSmall;
+                }
+            }
+
+            if (hIcon == nint.Zero)
+            {
+                string icoPath = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Assets", "app.ico");
+                if (System.IO.File.Exists(icoPath))
+                {
+                    hIcon = LoadImage(nint.Zero, icoPath, 1 /* IMAGE_ICON */, 16, 16, 0x00000010 /* LR_LOADFROMFILE */);
+                }
+            }
+        }
+        catch
+        {
+        }
+
+        if (hIcon == nint.Zero)
+        {
+            hIcon = LoadIcon(nint.Zero, (nint)32512 /* IDI_APPLICATION */);
+        }
 
         _nid = new NOTIFYICONDATA
         {

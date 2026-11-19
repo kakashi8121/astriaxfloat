@@ -9,6 +9,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <Version>1.0.0</Version>
     <Authors>sriharee(Kakashi)</Authors>
     <Company>AstriaXFloat</Company>
@@ -19,6 +20,14 @@
   <ItemGroup>
     <ProjectReference Include="..\AstriaXFloat.Core\AstriaXFloat.Core.csproj" />
     <ProjectReference Include="..\AstriaXFloat.Platform\AstriaXFloat.Platform.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\logo.png" />
+    <Resource Include="Assets\app.ico" />
+    <None Update="Assets\**">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 
 </Project>
