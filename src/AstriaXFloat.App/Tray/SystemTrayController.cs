@@ -166,6 +166,7 @@ public sealed class SystemTrayController : IDisposable
         menu.Items.Add(restartItem);
         menu.Items.Add(exitItem);
 
+        User32.SetForegroundWindow(_hwnd);
         menu.IsOpen = true;
     }
 
@@ -186,12 +187,6 @@ public sealed class SystemTrayController : IDisposable
         {
             Shell_NotifyIcon(NIM_DELETE, ref _nid);
             _isAdded = false;
-        }
-
-        if (_nid.hIcon != nint.Zero)
-        {
-            DestroyIcon(_nid.hIcon);
-            _nid.hIcon = nint.Zero;
         }
     }
 }

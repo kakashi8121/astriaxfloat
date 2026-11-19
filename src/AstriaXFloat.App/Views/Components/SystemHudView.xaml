@@ -22,21 +22,6 @@
 
         <!-- Fluid Progress Bar -->
         <Grid Grid.Column="1" VerticalAlignment="Center" Margin="0,0,10,0" Height="6">
-            <!-- Background Track -->
-            <Border Background="#33FFFFFF" CornerRadius="3" />
-            <!-- Active Fill -->
-            <Border Background="#3B82F6"
-                    CornerRadius="3"
-                    HorizontalAlignment="Left"
-                    Width="{Binding SystemHud.Value, Converter={x:Null}}">
-                <Border.Style>
-                    <Style TargetType="Border">
-                        <!-- Binding width as a percentage of parent -->
-                        <Setter Property="Width" Value="80" />
-                    </Style>
-                </Border.Style>
-            </Border>
-            <!-- Standard WPF ProgressBar for exact accuracy -->
             <ProgressBar Value="{Binding SystemHud.Value}"
                          Minimum="0"
                          Maximum="100"

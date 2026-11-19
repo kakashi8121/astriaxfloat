@@ -11,6 +11,8 @@ public sealed class WinRtMediaMonitorService : IMediaMonitorService
     private GlobalSystemMediaTransportControlsSessionManager? _sessionManager;
     private GlobalSystemMediaTransportControlsSession? _currentSession;
     private readonly object _lock = new();
+    private readonly SemaphoreSlim _refreshLock = new(1, 1);
+    private long _updateSequence;
 
     public MediaTrackInfo CurrentTrack { get; private set; } = new();
     public bool IsAvailable => _sessionManager != null;
@@ -109,11 +111,13 @@ public sealed class WinRtMediaMonitorService : IMediaMonitorService
         try
         {
             var timeline = session.GetTimelineProperties();
-            CurrentTrack = CurrentTrack with
+            var updated = CurrentTrack with
             {
                 Position = timeline.Position,
                 Duration = timeline.EndTime
             };
+            CurrentTrack = updated;
+            TrackChanged?.Invoke(this, updated);
         }
         catch
         {
@@ -123,17 +127,26 @@ public sealed class WinRtMediaMonitorService : IMediaMonitorService
 
     private async Task RefreshTrackInfoAsync()
     {
-        var session = _currentSession;
-        if (session == null)
-        {
-            CurrentTrack = new MediaTrackInfo();
-            TrackChanged?.Invoke(this, CurrentTrack);
-            PlaybackStateChanged?.Invoke(this, false);
-            return;
-        }
+        long seq = Interlocked.Increment(ref _updateSequence);
 
+        await _refreshLock.WaitAsync().ConfigureAwait(false);
         try
         {
+            // If a newer update was scheduled while waiting for the lock, skip
+            if (seq < Interlocked.Read(ref _updateSequence))
+            {
+                return;
+            }
+
+            var session = _currentSession;
+            if (session == null)
+            {
+                CurrentTrack = new MediaTrackInfo();
+                TrackChanged?.Invoke(this, CurrentTrack);
+                PlaybackStateChanged?.Invoke(this, false);
+                return;
+            }
+
             var mediaProps = await session.TryGetMediaPropertiesAsync();
             var playbackInfo = session.GetPlaybackInfo();
             var timeline = session.GetTimelineProperties();
@@ -146,7 +159,7 @@ public sealed class WinRtMediaMonitorService : IMediaMonitorService
                 try
                 {
                     using var stream = await mediaProps.Thumbnail.OpenReadAsync();
-                    if (stream.Size > 0 && stream.Size < 5_000_000) // Max 5MB thumbnail safety limit
+                    if (stream.Size > 0 && stream.Size < 5_000_000)
                     {
                         thumbBytes = new byte[stream.Size];
                         using var reader = new DataReader(stream.GetInputStreamAt(0));
@@ -184,6 +197,10 @@ public sealed class WinRtMediaMonitorService : IMediaMonitorService
         catch (Exception ex)
         {
             _logger?.Debug("Failed to query WinRT SMTC session metadata: " + ex.Message);
+        }
+        finally
+        {
+            _refreshLock.Release();
         }
     }
 
@@ -232,5 +249,6 @@ public sealed class WinRtMediaMonitorService : IMediaMonitorService
     public async ValueTask DisposeAsync()
     {
         await StopAsync().ConfigureAwait(false);
+        _refreshLock.Dispose();
     }
 }

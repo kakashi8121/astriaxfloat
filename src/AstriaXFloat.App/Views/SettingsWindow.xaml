@@ -80,16 +80,16 @@
                         <TextBlock Text="Appearance &amp; Glass V2" FontSize="16" FontWeight="SemiBold" Foreground="#F9FAFB" Margin="0,0,0,14" />
 
                         <TextBlock Text="Corner Radius" FontWeight="Medium" Margin="0,0,0,4" />
-                        <Slider Minimum="12" Maximum="28" Value="{Binding WorkingSettings.Appearance.CornerRadius, Mode=TwoWay}" Margin="0,0,0,14" />
+                        <Slider Minimum="12" Maximum="28" Value="{Binding CornerRadius, Mode=TwoWay}" Margin="0,0,0,14" />
 
                         <TextBlock Text="Glass Opacity" FontWeight="Medium" Margin="0,0,0,4" />
-                        <Slider Minimum="0.5" Maximum="1.0" Value="{Binding WorkingSettings.Appearance.GlassOpacity, Mode=TwoWay}" Margin="0,0,0,14" />
+                        <Slider Minimum="0.5" Maximum="1.0" Value="{Binding GlassOpacity, Mode=TwoWay}" Margin="0,0,0,14" />
 
                         <TextBlock Text="Border Opacity" FontWeight="Medium" Margin="0,0,0,4" />
-                        <Slider Minimum="0.1" Maximum="0.6" Value="{Binding WorkingSettings.Appearance.BorderOpacity, Mode=TwoWay}" Margin="0,0,0,14" />
+                        <Slider Minimum="0.1" Maximum="0.6" Value="{Binding BorderOpacity, Mode=TwoWay}" Margin="0,0,0,14" />
 
                         <CheckBox Content="Enable Ambient Glow on Hover"
-                                  IsChecked="{Binding WorkingSettings.Appearance.ShowGlowOnHover, Mode=TwoWay}"
+                                  IsChecked="{Binding ShowGlowOnHover, Mode=TwoWay}"
                                   Foreground="#D1D5DB"
                                   Margin="0,0,0,12" />
                     </StackPanel>
@@ -111,19 +111,19 @@
                         <TextBlock Text="Dynamic Island Geometry" FontSize="16" FontWeight="SemiBold" Foreground="#F9FAFB" Margin="0,0,0,14" />
 
                         <TextBlock Text="Vertical Distance from Top Bezel (px)" FontWeight="Medium" Margin="0,0,0,4" />
-                        <Slider Minimum="0" Maximum="48" Value="{Binding WorkingSettings.Behavior.VerticalOffset, Mode=TwoWay}" Margin="0,0,0,14" />
+                        <Slider Minimum="0" Maximum="48" Value="{Binding VerticalOffset, Mode=TwoWay}" Margin="0,0,0,14" />
 
                         <TextBlock Text="Horizontal Offset (px)" FontWeight="Medium" Margin="0,0,0,4" />
-                        <Slider Minimum="-300" Maximum="300" Value="{Binding WorkingSettings.Behavior.HorizontalOffset, Mode=TwoWay}" Margin="0,0,0,14" />
+                        <Slider Minimum="-300" Maximum="300" Value="{Binding HorizontalOffset, Mode=TwoWay}" Margin="0,0,0,14" />
 
                         <TextBlock Text="Idle Pill Width (px)" FontWeight="Medium" Margin="0,0,0,4" />
-                        <Slider Minimum="120" Maximum="240" Value="{Binding WorkingSettings.Behavior.IdleWidth, Mode=TwoWay}" Margin="0,0,0,14" />
+                        <Slider Minimum="120" Maximum="240" Value="{Binding IdleWidth, Mode=TwoWay}" Margin="0,0,0,14" />
 
                         <TextBlock Text="Expanded Dashboard Width (px)" FontWeight="Medium" Margin="0,0,0,4" />
-                        <Slider Minimum="380" Maximum="560" Value="{Binding WorkingSettings.Behavior.ExpandedWidth, Mode=TwoWay}" Margin="0,0,0,14" />
+                        <Slider Minimum="380" Maximum="560" Value="{Binding ExpandedWidth, Mode=TwoWay}" Margin="0,0,0,14" />
 
                         <TextBlock Text="Auto Collapse Inactivity Timeout (Seconds)" FontWeight="Medium" Margin="0,0,0,4" />
-                        <Slider Minimum="2" Maximum="10" Value="{Binding WorkingSettings.Behavior.AutoCollapseSeconds, Mode=TwoWay}" Margin="0,0,0,14" />
+                        <Slider Minimum="2" Maximum="10" Value="{Binding AutoCollapseSeconds, Mode=TwoWay}" Margin="0,0,0,14" />
                     </StackPanel>
                 </ScrollViewer>
 
@@ -143,22 +143,22 @@
                         <TextBlock Text="Media Center Integration" FontSize="16" FontWeight="SemiBold" Foreground="#F9FAFB" Margin="0,0,0,14" />
 
                         <CheckBox Content="Enable Windows SMTC Media Monitoring"
-                                  IsChecked="{Binding WorkingSettings.Media.Enabled, Mode=TwoWay}"
+                                  IsChecked="{Binding MediaEnabled, Mode=TwoWay}"
                                   Foreground="#D1D5DB"
                                   Margin="0,0,0,10" />
 
                         <CheckBox Content="Automatically Peek Island on Track Change"
-                                  IsChecked="{Binding WorkingSettings.Media.AutoPeekOnTrackChange, Mode=TwoWay}"
+                                  IsChecked="{Binding AutoPeekOnTrackChange, Mode=TwoWay}"
                                   Foreground="#D1D5DB"
                                   Margin="0,0,0,10" />
 
                         <CheckBox Content="Display Animated Soundwave Visualizer"
-                                  IsChecked="{Binding WorkingSettings.Media.ShowVisualizer, Mode=TwoWay}"
+                                  IsChecked="{Binding ShowVisualizer, Mode=TwoWay}"
                                   Foreground="#D1D5DB"
                                   Margin="0,0,0,10" />
 
                         <CheckBox Content="Display Track Progress Scrubber"
-                                  IsChecked="{Binding WorkingSettings.Media.ShowScrubber, Mode=TwoWay}"
+                                  IsChecked="{Binding ShowScrubber, Mode=TwoWay}"
                                   Foreground="#D1D5DB"
                                   Margin="0,0,0,10" />
                     </StackPanel>
@@ -180,17 +180,17 @@
                         <TextBlock Text="Notifications Engine" FontSize="16" FontWeight="SemiBold" Foreground="#F9FAFB" Margin="0,0,0,14" />
 
                         <CheckBox Content="Enable Island Notification Banners"
-                                  IsChecked="{Binding WorkingSettings.Notifications.Enabled, Mode=TwoWay}"
+                                  IsChecked="{Binding NotificationsEnabled, Mode=TwoWay}"
                                   Foreground="#D1D5DB"
                                   Margin="0,0,0,10" />
 
                         <CheckBox Content="Privacy Mode (Mask message snippet text)"
-                                  IsChecked="{Binding WorkingSettings.Notifications.PrivacyMode, Mode=TwoWay}"
+                                  IsChecked="{Binding PrivacyMode, Mode=TwoWay}"
                                   Foreground="#D1D5DB"
                                   Margin="0,0,0,14" />
 
                         <TextBlock Text="Notification Toast Duration (Seconds)" FontWeight="Medium" Margin="0,0,0,4" />
-                        <Slider Minimum="2" Maximum="8" Value="{Binding WorkingSettings.Notifications.DisplayDurationSeconds, Mode=TwoWay}" Margin="0,0,0,14" />
+                        <Slider Minimum="2" Maximum="8" Value="{Binding NotificationDurationSeconds, Mode=TwoWay}" Margin="0,0,0,14" />
                     </StackPanel>
                 </ScrollViewer>
 
@@ -210,23 +210,23 @@
                         <TextBlock Text="System Activity &amp; Hardware HUD" FontSize="16" FontWeight="SemiBold" Foreground="#F9FAFB" Margin="0,0,0,14" />
 
                         <CheckBox Content="Show Master Volume Changes"
-                                  IsChecked="{Binding WorkingSettings.SystemHud.ShowVolume, Mode=TwoWay}"
+                                  IsChecked="{Binding ShowVolume, Mode=TwoWay}"
                                   Foreground="#D1D5DB" Margin="0,0,0,8" />
                         <CheckBox Content="Show Screen Brightness Changes"
-                                  IsChecked="{Binding WorkingSettings.SystemHud.ShowBrightness, Mode=TwoWay}"
+                                  IsChecked="{Binding ShowBrightness, Mode=TwoWay}"
                                   Foreground="#D1D5DB" Margin="0,0,0,8" />
                         <CheckBox Content="Show Battery &amp; Charging Status"
-                                  IsChecked="{Binding WorkingSettings.SystemHud.ShowBattery, Mode=TwoWay}"
+                                  IsChecked="{Binding ShowBattery, Mode=TwoWay}"
                                   Foreground="#D1D5DB" Margin="0,0,0,8" />
                         <CheckBox Content="Show Microphone Mute Alerts"
-                                  IsChecked="{Binding WorkingSettings.SystemHud.ShowMicrophoneMute, Mode=TwoWay}"
+                                  IsChecked="{Binding ShowMicrophoneMute, Mode=TwoWay}"
                                   Foreground="#D1D5DB" Margin="0,0,0,8" />
                         <CheckBox Content="Show Caps Lock Indicator"
-                                  IsChecked="{Binding WorkingSettings.SystemHud.ShowCapsLock, Mode=TwoWay}"
+                                  IsChecked="{Binding ShowCapsLock, Mode=TwoWay}"
                                   Foreground="#D1D5DB" Margin="0,0,0,14" />
 
                         <TextBlock Text="HUD On-Screen Duration (Seconds)" FontWeight="Medium" Margin="0,0,0,4" />
-                        <Slider Minimum="1.0" Maximum="4.0" Value="{Binding WorkingSettings.SystemHud.HudDurationSeconds, Mode=TwoWay}" Margin="0,0,0,14" />
+                        <Slider Minimum="1.0" Maximum="4.0" Value="{Binding HudDurationSeconds, Mode=TwoWay}" Margin="0,0,0,14" />
                     </StackPanel>
                 </ScrollViewer>
 
@@ -275,7 +275,7 @@
                         </WrapPanel>
 
                         <CheckBox Content="Automatically Hide during Fullscreen 3D Games"
-                                  IsChecked="{Binding WorkingSettings.Gaming.AutoDetectFullscreen, Mode=TwoWay}"
+                                  IsChecked="{Binding AutoDetectFullscreen, Mode=TwoWay}"
                                   Foreground="#D1D5DB"
                                   Margin="0,0,0,10" />
                     </StackPanel>
@@ -297,13 +297,13 @@
                         <TextBlock Text="Extreme Performance Mode &amp; Diagnostics" FontSize="16" FontWeight="SemiBold" Foreground="#F9FAFB" Margin="0,0,0,14" />
 
                         <CheckBox Content="Enable Performance Mode (Ultra-low resource optimizations)"
-                                  IsChecked="{Binding WorkingSettings.Performance.PerformanceMode, Mode=TwoWay}"
+                                  IsChecked="{Binding PerformanceMode, Mode=TwoWay}"
                                   Foreground="#D1D5DB" Margin="0,0,0,8" />
                         <CheckBox Content="Disable Fluid Animations (Instant snapping)"
-                                  IsChecked="{Binding WorkingSettings.Performance.DisableAnimations, Mode=TwoWay}"
+                                  IsChecked="{Binding DisableAnimations, Mode=TwoWay}"
                                   Foreground="#D1D5DB" Margin="0,0,0,8" />
                         <CheckBox Content="Disable Backdrop Blur (Translucent solid fallback)"
-                                  IsChecked="{Binding WorkingSettings.Performance.DisableBlur, Mode=TwoWay}"
+                                  IsChecked="{Binding DisableBlur, Mode=TwoWay}"
                                   Foreground="#D1D5DB" Margin="0,0,0,16" />
 
                         <!-- Diagnostics Box -->

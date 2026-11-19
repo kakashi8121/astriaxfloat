@@ -143,6 +143,7 @@ public sealed class ResilientConfigService : IConfigService
 
     private bool SaveSettingsInternal(AppSettings newSettings)
     {
+        EventHandler<AppSettings>? handler = null;
         try
         {
             string tempFile = ConfigFilePath + ".tmp";
@@ -179,16 +180,19 @@ public sealed class ResilientConfigService : IConfigService
                 File.Move(tempFile, ConfigFilePath);
             }
 
-            CurrentSettings = newSettings;
-            SettingsChanged?.Invoke(this, newSettings);
+            _currentSettings = newSettings;
+            handler = SettingsChanged;
             _logger?.Info("Settings saved atomically.");
-            return true;
         }
         catch (Exception ex)
         {
             _logger?.Error("Critical failure saving configuration atomically.", ex);
             return false;
         }
+
+        // Fire outside the lock
+        handler?.Invoke(this, newSettings);
+        return true;
     }
 
     public bool RestoreFromBackup()

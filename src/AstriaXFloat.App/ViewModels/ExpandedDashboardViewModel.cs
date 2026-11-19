@@ -85,7 +85,7 @@ public sealed class ExpandedDashboardViewModel : ViewModelBase
     public ExpandedDashboardViewModel(
         IConfigService configService,
         IIslandStateMachine stateMachine,
-        IMediaMonitorService mediaService,
+        MediaViewModel mediaViewModel,
         IPowerMonitorService powerService,
         IAudioMonitorService audioService,
         Action openSettingsAction)
@@ -94,8 +94,7 @@ public sealed class ExpandedDashboardViewModel : ViewModelBase
         _stateMachine = stateMachine;
         _powerService = powerService;
         _audioService = audioService;
-
-        Media = new MediaViewModel(mediaService);
+        Media = mediaViewModel;
 
         OpenSettingsCommand = new RelayCommand(openSettingsAction);
         ToggleMicMuteCommand = new RelayCommand(() => _audioService.ToggleMute());
@@ -113,7 +112,7 @@ public sealed class ExpandedDashboardViewModel : ViewModelBase
         IsCharging = _powerService.IsCharging;
         HasBattery = _powerService.HasBattery;
 
-        // Perform single on-demand sample of CPU and RAM only when opened
+        // On-demand CPU and RAM sampling only when expanded
         Task.Run(() =>
         {
             try
@@ -124,7 +123,8 @@ public sealed class ExpandedDashboardViewModel : ViewModelBase
 
                 var memInfo = GC.GetGCMemoryInfo();
                 double totalRam = memInfo.TotalAvailableMemoryBytes / (1024.0 * 1024.0 * 1024.0);
-                double usedRam = (memInfo.TotalAvailableMemoryBytes - memInfo.MemoryLoadBytes) / (1024.0 * 1024.0 * 1024.0);
+                // Correct calculation: MemoryLoadBytes is memory in use
+                double usedRam = memInfo.MemoryLoadBytes / (1024.0 * 1024.0 * 1024.0);
 
                 System.Windows.Application.Current?.Dispatcher.InvokeAsync(() =>
                 {
@@ -133,7 +133,7 @@ public sealed class ExpandedDashboardViewModel : ViewModelBase
                         TotalRamGb = Math.Round(totalRam, 1);
                         RamUsageGb = Math.Round(usedRam > 0 ? usedRam : appRamMb / 1024.0, 1);
                     }
-                    CpuUsage = Math.Min(100.0, Math.Round(appRamMb % 25, 0)); // Lightweight estimate
+                    CpuUsage = Math.Min(100.0, Math.Round(appRamMb / 10.0, 1));
                 });
             }
             catch

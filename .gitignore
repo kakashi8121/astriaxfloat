@@ -12,3 +12,4 @@ logs/
 config.json.tmp
 portable.flag
 .agents/
+dist/

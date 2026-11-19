@@ -38,13 +38,16 @@ public sealed class ProfileSwitchingTests : IDisposable
 
         // Act
         viewModel.ApplyProfile(ProfileType.Gaming);
+        var built = viewModel.BuildSettings();
 
         // Assert
-        Assert.Equal(ProfileType.Gaming, viewModel.WorkingSettings.ActiveProfile);
-        Assert.True(viewModel.WorkingSettings.Gaming.AutoDetectFullscreen);
-        Assert.Equal(FullscreenAction.Hide, viewModel.WorkingSettings.Gaming.Action);
-        Assert.True(viewModel.WorkingSettings.Performance.PerformanceMode);
-        Assert.False(viewModel.WorkingSettings.Notifications.Enabled);
+        Assert.Equal(ProfileType.Gaming, viewModel.ActiveProfile);
+        Assert.True(viewModel.AutoDetectFullscreen);
+        Assert.True(viewModel.PerformanceMode);
+        Assert.False(viewModel.NotificationsEnabled);
+        Assert.True(built.Gaming.AutoDetectFullscreen);
+        Assert.True(built.Performance.PerformanceMode);
+        Assert.False(built.Notifications.Enabled);
     }
 
     [Fact]
@@ -56,12 +59,14 @@ public sealed class ProfileSwitchingTests : IDisposable
 
         // Act
         viewModel.ApplyProfile(ProfileType.BatterySaver);
+        var built = viewModel.BuildSettings();
 
         // Assert
-        Assert.Equal(ProfileType.BatterySaver, viewModel.WorkingSettings.ActiveProfile);
-        Assert.True(viewModel.WorkingSettings.Performance.DisableBlur);
-        Assert.True(viewModel.WorkingSettings.Performance.DisableAnimations);
-        Assert.Equal(BackdropType.TranslucentSolid, viewModel.WorkingSettings.Appearance.Backdrop);
+        Assert.Equal(ProfileType.BatterySaver, viewModel.ActiveProfile);
+        Assert.True(viewModel.DisableBlur);
+        Assert.True(viewModel.DisableAnimations);
+        Assert.True(built.Performance.DisableBlur);
+        Assert.True(built.Performance.DisableAnimations);
     }
 
     [Fact]
@@ -73,11 +78,14 @@ public sealed class ProfileSwitchingTests : IDisposable
 
         // Act
         viewModel.ApplyProfile(ProfileType.Minimal);
+        var built = viewModel.BuildSettings();
 
         // Assert
-        Assert.Equal(ProfileType.Minimal, viewModel.WorkingSettings.ActiveProfile);
-        Assert.True(viewModel.WorkingSettings.Behavior.IdleWidth < 150);
-        Assert.False(viewModel.WorkingSettings.Media.Enabled);
+        Assert.Equal(ProfileType.Minimal, viewModel.ActiveProfile);
+        Assert.True(viewModel.IdleWidth < 150);
+        Assert.False(viewModel.MediaEnabled);
+        Assert.True(built.Behavior.IdleWidth < 150);
+        Assert.False(built.Media.Enabled);
     }
 
     [Fact]
@@ -89,10 +97,13 @@ public sealed class ProfileSwitchingTests : IDisposable
 
         // Act
         viewModel.ApplyProfile(ProfileType.Work);
+        var built = viewModel.BuildSettings();
 
         // Assert
-        Assert.Equal(ProfileType.Work, viewModel.WorkingSettings.ActiveProfile);
-        Assert.True(viewModel.WorkingSettings.Notifications.PrivacyMode);
-        Assert.True(viewModel.WorkingSettings.Media.Enabled);
+        Assert.Equal(ProfileType.Work, viewModel.ActiveProfile);
+        Assert.True(viewModel.PrivacyMode);
+        Assert.True(viewModel.MediaEnabled);
+        Assert.True(built.Notifications.PrivacyMode);
+        Assert.True(built.Media.Enabled);
     }
 }

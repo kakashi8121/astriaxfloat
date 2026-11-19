@@ -11,9 +11,9 @@ public sealed class NotificationFilterTests
         // Arrange
         var item = new NotificationItem
         {
-            AppName = "Discord",
-            Title = "John Doe",
-            Message = "Hey! Let's play CS2 right now!"
+            AppName = "MessengerApp",
+            Title = "Team Member",
+            Message = "Hey! Let's start the project meeting right now!"
         };
 
         var viewModel = new NotificationViewModel();
@@ -22,8 +22,8 @@ public sealed class NotificationFilterTests
         viewModel.UpdateFromNotification(item, privacyMode: true);
 
         // Assert
-        Assert.Equal("Discord", viewModel.AppName);
-        Assert.Equal("John Doe", viewModel.Title);
+        Assert.Equal("MessengerApp", viewModel.AppName);
+        Assert.Equal("Team Member", viewModel.Title);
         Assert.Equal("New notification", viewModel.Message);
     }
 
@@ -33,7 +33,7 @@ public sealed class NotificationFilterTests
         // Arrange
         var item = new NotificationItem
         {
-            AppName = "Spotify",
+            AppName = "AudioPlayer",
             Title = "Now Playing",
             Message = "Track #1"
         };
@@ -44,7 +44,7 @@ public sealed class NotificationFilterTests
         viewModel.UpdateFromNotification(item, privacyMode: false);
 
         // Assert
-        Assert.Equal("Spotify", viewModel.AppName);
+        Assert.Equal("AudioPlayer", viewModel.AppName);
         Assert.Equal("Now Playing", viewModel.Title);
         Assert.Equal("Track #1", viewModel.Message);
     }

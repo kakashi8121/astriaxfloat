@@ -68,7 +68,8 @@ public sealed class WindowsPowerMonitor : IPowerMonitorService
                 {
                     BatteryPercent = percent;
                     IsCharging = isCharging;
-                    PowerStatusChanged?.Invoke(this, new PowerStatusChangedEventArgs(percent, isCharging, false));
+                    bool isLowBattery = _hasBattery && percent <= 20 && !isCharging;
+                    PowerStatusChanged?.Invoke(this, new PowerStatusChangedEventArgs(percent, isCharging, isLowBattery));
                 }
             }
         }

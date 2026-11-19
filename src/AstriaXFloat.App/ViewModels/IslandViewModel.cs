@@ -108,7 +108,7 @@ public sealed class IslandViewModel : ViewModelBase
         ExpandedDashboard = new ExpandedDashboardViewModel(
             configService,
             stateMachine,
-            mediaService,
+            Media,
             powerService,
             audioService,
             openSettingsAction);
@@ -116,19 +116,33 @@ public sealed class IslandViewModel : ViewModelBase
         _stateMachine.StateChanged += OnStateMachineChanged;
         _configService.SettingsChanged += OnSettingsChanged;
 
-        // Efficient 1-second clock timer for compact time display
-        _clockTimer = new DispatcherTimer(DispatcherPriority.Background)
-        {
-            Interval = TimeSpan.FromSeconds(1)
-        };
-        _clockTimer.Tick += (_, _) =>
-        {
-            CompactTime = DateTime.Now.ToString("HH:mm");
-            CompactDate = DateTime.Now.ToString("ddd, MMM d");
-        };
-        _clockTimer.Start();
+        // True 0% Idle CPU clock timer: Aligns to exact minute boundary, ticks once per minute!
+        _clockTimer = new DispatcherTimer(DispatcherPriority.Background);
+        _clockTimer.Tick += OnClockTimerTick;
+        ScheduleNextMinuteClockTick();
 
         UpdateDimensionsForCurrentState();
+    }
+
+    private void ScheduleNextMinuteClockTick()
+    {
+        var now = DateTime.Now;
+        CompactTime = now.ToString("HH:mm");
+        CompactDate = now.ToString("ddd, MMM d");
+
+        int secondsRemaining = 60 - now.Second;
+        int msRemaining = 1000 - now.Millisecond;
+        var initialDelay = TimeSpan.FromSeconds(secondsRemaining).Add(TimeSpan.FromMilliseconds(msRemaining));
+
+        _clockTimer.Interval = initialDelay;
+        _clockTimer.Start();
+    }
+
+    private void OnClockTimerTick(object? sender, EventArgs e)
+    {
+        CompactTime = DateTime.Now.ToString("HH:mm");
+        CompactDate = DateTime.Now.ToString("ddd, MMM d");
+        _clockTimer.Interval = TimeSpan.FromMinutes(1);
     }
 
     private void OnStateMachineChanged(object? sender, StateChangeEventArgs e)
@@ -202,6 +216,14 @@ public sealed class IslandViewModel : ViewModelBase
     public void SetVisibility(bool visible)
     {
         _isVisible = visible;
+        if (!visible)
+        {
+            _clockTimer.Stop(); // Suspend timer completely when hidden
+        }
+        else
+        {
+            ScheduleNextMinuteClockTick();
+        }
         OnPropertyChanged(nameof(IsHidden));
     }
 

@@ -11,8 +11,50 @@ public sealed class SettingsViewModel : ViewModelBase
     private readonly ILogService? _logger;
 
     private int _selectedTabIndex = 0;
-    private AppSettings _workingSettings;
     private string _statusMessage = "Ready";
+
+    // Appearance
+    private double _cornerRadius = 18.0;
+    private double _glassOpacity = 0.85;
+    private double _borderOpacity = 0.25;
+    private bool _showGlowOnHover = true;
+
+    // Behavior
+    private double _verticalOffset = 10.0;
+    private double _horizontalOffset = 0.0;
+    private double _idleWidth = 160.0;
+    private double _expandedWidth = 460.0;
+    private double _autoCollapseSeconds = 4.0;
+
+    // Media
+    private bool _mediaEnabled = true;
+    private bool _autoPeekOnTrackChange = true;
+    private bool _showVisualizer = true;
+    private bool _showScrubber = true;
+
+    // Notifications
+    private bool _notificationsEnabled = true;
+    private bool _privacyMode = false;
+    private double _notificationDurationSeconds = 4.5;
+
+    // System HUD
+    private bool _showVolume = true;
+    private bool _showBrightness = true;
+    private bool _showBattery = true;
+    private bool _showMicrophoneMute = true;
+    private bool _showCapsLock = true;
+    private double _hudDurationSeconds = 1.8;
+
+    // Gaming
+    private bool _autoDetectFullscreen = true;
+
+    // Performance
+    private bool _performanceMode = false;
+    private bool _disableAnimations = false;
+    private bool _disableBlur = false;
+
+    // Active Profile
+    private ProfileType _activeProfile = ProfileType.Custom;
 
     // Diagnostics properties
     private double _processMemoryMb;
@@ -25,18 +67,182 @@ public sealed class SettingsViewModel : ViewModelBase
         set => SetProperty(ref _selectedTabIndex, value);
     }
 
-    public AppSettings WorkingSettings
-    {
-        get => _workingSettings;
-        set => SetProperty(ref _workingSettings, value);
-    }
-
     public string StatusMessage
     {
         get => _statusMessage;
         set => SetProperty(ref _statusMessage, value);
     }
 
+    // Appearance Properties
+    public double CornerRadius
+    {
+        get => _cornerRadius;
+        set => SetProperty(ref _cornerRadius, value);
+    }
+
+    public double GlassOpacity
+    {
+        get => _glassOpacity;
+        set => SetProperty(ref _glassOpacity, value);
+    }
+
+    public double BorderOpacity
+    {
+        get => _borderOpacity;
+        set => SetProperty(ref _borderOpacity, value);
+    }
+
+    public bool ShowGlowOnHover
+    {
+        get => _showGlowOnHover;
+        set => SetProperty(ref _showGlowOnHover, value);
+    }
+
+    // Behavior Properties
+    public double VerticalOffset
+    {
+        get => _verticalOffset;
+        set => SetProperty(ref _verticalOffset, value);
+    }
+
+    public double HorizontalOffset
+    {
+        get => _horizontalOffset;
+        set => SetProperty(ref _horizontalOffset, value);
+    }
+
+    public double IdleWidth
+    {
+        get => _idleWidth;
+        set => SetProperty(ref _idleWidth, value);
+    }
+
+    public double ExpandedWidth
+    {
+        get => _expandedWidth;
+        set => SetProperty(ref _expandedWidth, value);
+    }
+
+    public double AutoCollapseSeconds
+    {
+        get => _autoCollapseSeconds;
+        set => SetProperty(ref _autoCollapseSeconds, value);
+    }
+
+    // Media Properties
+    public bool MediaEnabled
+    {
+        get => _mediaEnabled;
+        set => SetProperty(ref _mediaEnabled, value);
+    }
+
+    public bool AutoPeekOnTrackChange
+    {
+        get => _autoPeekOnTrackChange;
+        set => SetProperty(ref _autoPeekOnTrackChange, value);
+    }
+
+    public bool ShowVisualizer
+    {
+        get => _showVisualizer;
+        set => SetProperty(ref _showVisualizer, value);
+    }
+
+    public bool ShowScrubber
+    {
+        get => _showScrubber;
+        set => SetProperty(ref _showScrubber, value);
+    }
+
+    // Notifications Properties
+    public bool NotificationsEnabled
+    {
+        get => _notificationsEnabled;
+        set => SetProperty(ref _notificationsEnabled, value);
+    }
+
+    public bool PrivacyMode
+    {
+        get => _privacyMode;
+        set => SetProperty(ref _privacyMode, value);
+    }
+
+    public double NotificationDurationSeconds
+    {
+        get => _notificationDurationSeconds;
+        set => SetProperty(ref _notificationDurationSeconds, value);
+    }
+
+    // System HUD Properties
+    public bool ShowVolume
+    {
+        get => _showVolume;
+        set => SetProperty(ref _showVolume, value);
+    }
+
+    public bool ShowBrightness
+    {
+        get => _showBrightness;
+        set => SetProperty(ref _showBrightness, value);
+    }
+
+    public bool ShowBattery
+    {
+        get => _showBattery;
+        set => SetProperty(ref _showBattery, value);
+    }
+
+    public bool ShowMicrophoneMute
+    {
+        get => _showMicrophoneMute;
+        set => SetProperty(ref _showMicrophoneMute, value);
+    }
+
+    public bool ShowCapsLock
+    {
+        get => _showCapsLock;
+        set => SetProperty(ref _showCapsLock, value);
+    }
+
+    public double HudDurationSeconds
+    {
+        get => _hudDurationSeconds;
+        set => SetProperty(ref _hudDurationSeconds, value);
+    }
+
+    // Gaming Properties
+    public bool AutoDetectFullscreen
+    {
+        get => _autoDetectFullscreen;
+        set => SetProperty(ref _autoDetectFullscreen, value);
+    }
+
+    // Performance Properties
+    public bool PerformanceMode
+    {
+        get => _performanceMode;
+        set => SetProperty(ref _performanceMode, value);
+    }
+
+    public bool DisableAnimations
+    {
+        get => _disableAnimations;
+        set => SetProperty(ref _disableAnimations, value);
+    }
+
+    public bool DisableBlur
+    {
+        get => _disableBlur;
+        set => SetProperty(ref _disableBlur, value);
+    }
+
+    public ProfileType ActiveProfile
+    {
+        get => _activeProfile;
+        set => SetProperty(ref _activeProfile, value);
+    }
+
+    // Diagnostics Properties
     public double ProcessMemoryMb
     {
         get => _processMemoryMb;
@@ -62,7 +268,8 @@ public sealed class SettingsViewModel : ViewModelBase
     {
         _configService = configService;
         _logger = logger;
-        _workingSettings = _configService.CurrentSettings;
+
+        LoadFromSettings(_configService.CurrentSettings);
 
         SaveCommand = new RelayCommand(async _ => await SaveSettingsAsync());
         ResetDefaultsCommand = new RelayCommand(ResetDefaults);
@@ -78,52 +285,155 @@ public sealed class SettingsViewModel : ViewModelBase
         UpdateDiagnostics();
     }
 
+    public void LoadFromSettings(AppSettings s)
+    {
+        _activeProfile = s.ActiveProfile;
+
+        // Appearance
+        _cornerRadius = s.Appearance.CornerRadius;
+        _glassOpacity = s.Appearance.GlassOpacity;
+        _borderOpacity = s.Appearance.BorderOpacity;
+        _showGlowOnHover = s.Appearance.ShowGlowOnHover;
+
+        // Behavior
+        _verticalOffset = s.Behavior.VerticalOffset;
+        _horizontalOffset = s.Behavior.HorizontalOffset;
+        _idleWidth = s.Behavior.IdleWidth;
+        _expandedWidth = s.Behavior.ExpandedWidth;
+        _autoCollapseSeconds = s.Behavior.AutoCollapseSeconds;
+
+        // Media
+        _mediaEnabled = s.Media.Enabled;
+        _autoPeekOnTrackChange = s.Media.AutoPeekOnTrackChange;
+        _showVisualizer = s.Media.ShowVisualizer;
+        _showScrubber = s.Media.ShowScrubber;
+
+        // Notifications
+        _notificationsEnabled = s.Notifications.Enabled;
+        _privacyMode = s.Notifications.PrivacyMode;
+        _notificationDurationSeconds = s.Notifications.DisplayDurationSeconds;
+
+        // System HUD
+        _showVolume = s.SystemHud.ShowVolume;
+        _showBrightness = s.SystemHud.ShowBrightness;
+        _showBattery = s.SystemHud.ShowBattery;
+        _showMicrophoneMute = s.SystemHud.ShowMicrophoneMute;
+        _showCapsLock = s.SystemHud.ShowCapsLock;
+        _hudDurationSeconds = s.SystemHud.HudDurationSeconds;
+
+        // Gaming
+        _autoDetectFullscreen = s.Gaming.AutoDetectFullscreen;
+
+        // Performance
+        _performanceMode = s.Performance.PerformanceMode;
+        _disableAnimations = s.Performance.DisableAnimations;
+        _disableBlur = s.Performance.DisableBlur;
+
+        OnPropertyChanged(string.Empty);
+    }
+
+    public AppSettings BuildSettings()
+    {
+        var current = _configService.CurrentSettings;
+        return current with
+        {
+            ActiveProfile = _activeProfile,
+            Appearance = current.Appearance with
+            {
+                CornerRadius = _cornerRadius,
+                GlassOpacity = _glassOpacity,
+                BorderOpacity = _borderOpacity,
+                ShowGlowOnHover = _showGlowOnHover
+            },
+            Behavior = current.Behavior with
+            {
+                VerticalOffset = _verticalOffset,
+                HorizontalOffset = _horizontalOffset,
+                IdleWidth = _idleWidth,
+                ExpandedWidth = _expandedWidth,
+                AutoCollapseSeconds = _autoCollapseSeconds
+            },
+            Media = current.Media with
+            {
+                Enabled = _mediaEnabled,
+                AutoPeekOnTrackChange = _autoPeekOnTrackChange,
+                ShowVisualizer = _showVisualizer,
+                ShowScrubber = _showScrubber
+            },
+            Notifications = current.Notifications with
+            {
+                Enabled = _notificationsEnabled,
+                PrivacyMode = _privacyMode,
+                DisplayDurationSeconds = _notificationDurationSeconds
+            },
+            SystemHud = current.SystemHud with
+            {
+                ShowVolume = _showVolume,
+                ShowBrightness = _showBrightness,
+                ShowBattery = _showBattery,
+                ShowMicrophoneMute = _showMicrophoneMute,
+                ShowCapsLock = _showCapsLock,
+                HudDurationSeconds = _hudDurationSeconds
+            },
+            Gaming = current.Gaming with
+            {
+                AutoDetectFullscreen = _autoDetectFullscreen
+            },
+            Performance = current.Performance with
+            {
+                PerformanceMode = _performanceMode,
+                DisableAnimations = _disableAnimations,
+                DisableBlur = _disableBlur
+            }
+        };
+    }
+
     public async Task SaveSettingsAsync()
     {
-        bool success = await _configService.SaveSettingsAsync(WorkingSettings);
+        var settingsToSave = BuildSettings();
+        bool success = await _configService.SaveSettingsAsync(settingsToSave);
         StatusMessage = success ? "Settings saved successfully!" : "Failed to save settings.";
         _logger?.Info("Settings saved from Settings UI.");
     }
 
     public void ResetDefaults()
     {
-        WorkingSettings = _configService.ResetToDefaults();
+        var defaults = _configService.ResetToDefaults();
+        LoadFromSettings(defaults);
         StatusMessage = "Reset to default settings.";
     }
 
     public void ApplyProfile(ProfileType profileType)
     {
-        WorkingSettings = profileType switch
+        _activeProfile = profileType;
+
+        switch (profileType)
         {
-            ProfileType.Minimal => WorkingSettings with
-            {
-                ActiveProfile = ProfileType.Minimal,
-                Behavior = WorkingSettings.Behavior with { IdleWidth = 130, IdleHeight = 28 },
-                Media = WorkingSettings.Media with { Enabled = false },
-                Performance = WorkingSettings.Performance with { PerformanceMode = false }
-            },
-            ProfileType.Gaming => WorkingSettings with
-            {
-                ActiveProfile = ProfileType.Gaming,
-                Gaming = WorkingSettings.Gaming with { AutoDetectFullscreen = true, Action = FullscreenAction.Hide },
-                Performance = WorkingSettings.Performance with { PerformanceMode = true, DisableAnimations = true },
-                Notifications = WorkingSettings.Notifications with { Enabled = false }
-            },
-            ProfileType.Work => WorkingSettings with
-            {
-                ActiveProfile = ProfileType.Work,
-                Behavior = WorkingSettings.Behavior with { IdleWidth = 170, IdleHeight = 34 },
-                Media = WorkingSettings.Media with { Enabled = true },
-                Notifications = WorkingSettings.Notifications with { Enabled = true, PrivacyMode = true }
-            },
-            ProfileType.BatterySaver => WorkingSettings with
-            {
-                ActiveProfile = ProfileType.BatterySaver,
-                Appearance = WorkingSettings.Appearance with { Backdrop = BackdropType.TranslucentSolid },
-                Performance = WorkingSettings.Performance with { PerformanceMode = true, DisableBlur = true, DisableAnimations = true }
-            },
-            _ => WorkingSettings with { ActiveProfile = ProfileType.Custom }
-        };
+            case ProfileType.Minimal:
+                IdleWidth = 130;
+                MediaEnabled = false;
+                PerformanceMode = false;
+                break;
+            case ProfileType.Gaming:
+                AutoDetectFullscreen = true;
+                PerformanceMode = true;
+                DisableAnimations = true;
+                NotificationsEnabled = false;
+                break;
+            case ProfileType.Work:
+                IdleWidth = 170;
+                MediaEnabled = true;
+                NotificationsEnabled = true;
+                PrivacyMode = true;
+                break;
+            case ProfileType.BatterySaver:
+                PerformanceMode = true;
+                DisableBlur = true;
+                DisableAnimations = true;
+                break;
+            case ProfileType.Custom:
+                break;
+        }
 
         _ = SaveSettingsAsync();
         StatusMessage = $"Profile '{profileType}' applied.";

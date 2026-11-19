@@ -287,6 +287,7 @@ public partial class IslandWindow : Window
 
     protected override void OnClosed(EventArgs e)
     {
+        _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
         _trayController?.Dispose();
         _hotkeyService.UnregisterHotkeys(_hwnd);
         _hwndSource?.RemoveHook(WndProc);

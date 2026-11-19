@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using System.Threading;
 using System.Windows;
 using AstriaXFloat.App.ViewModels;
@@ -13,6 +13,7 @@ namespace AstriaXFloat.App;
 public partial class App : System.Windows.Application
 {
     private static Mutex? _singleInstanceMutex;
+    private static bool _ownsMutex;
     private const string MutexName = "AstriaXFloat_SingleInstance_Mutex_sriharee";
 
     private ILogService? _logger;
@@ -35,6 +36,7 @@ public partial class App : System.Windows.Application
 
         // 1. Single Instance Check
         _singleInstanceMutex = new Mutex(true, MutexName, out bool isNewInstance);
+        _ownsMutex = isNewInstance;
         if (!isNewInstance)
         {
             MessageBox.Show(
@@ -308,7 +310,10 @@ public partial class App : System.Windows.Application
             {
                 smd.Dispose();
             }
-            _singleInstanceMutex?.ReleaseMutex();
+            if (_ownsMutex && _singleInstanceMutex != null)
+            {
+                _singleInstanceMutex.ReleaseMutex();
+            }
             _singleInstanceMutex?.Dispose();
         }
         catch

@@ -1,14 +1,19 @@
 using System.Collections.Concurrent;
+using System.Threading.Channels;
 using AstriaXFloat.Core.Interfaces;
 
 namespace AstriaXFloat.Core.Services;
 
-public sealed class FileLoggerService : ILogService
+public sealed class FileLoggerService : ILogService, IDisposable
 {
     private readonly string _logDirectory;
     private readonly string _currentLogFile;
-    private readonly object _writeLock = new();
     private readonly ConcurrentQueue<string> _recentLogs = new();
+    private readonly Channel<string> _logChannel = Channel.CreateUnbounded<string>(new UnboundedChannelOptions
+    {
+        SingleReader = true
+    });
+    private readonly CancellationTokenSource _cts = new();
     private const int MaxMemoryLogs = 200;
 
     public FileLoggerService(string? customLogDir = null)
@@ -20,6 +25,9 @@ public sealed class FileLoggerService : ILogService
 
         Directory.CreateDirectory(_logDirectory);
         _currentLogFile = Path.Combine(_logDirectory, $"AstriaXFloat_{DateTime.Now:yyyyMMdd}.log");
+
+        // Start dedicated background file logging worker
+        Task.Run(ProcessLogQueueAsync);
         CleanupOldLogs();
     }
 
@@ -39,20 +47,7 @@ public sealed class FileLoggerService : ILogService
             _recentLogs.TryDequeue(out _);
         }
 
-        Task.Run(() =>
-        {
-            lock (_writeLock)
-            {
-                try
-                {
-                    File.AppendAllText(_currentLogFile, logEntry + Environment.NewLine);
-                }
-                catch
-                {
-                    // Fail silently to avoid crashing if disk is full
-                }
-            }
-        });
+        _logChannel.Writer.TryWrite(logEntry);
     }
 
     public void Debug(string message) => Log(LogLevel.Debug, message);
@@ -63,6 +58,33 @@ public sealed class FileLoggerService : ILogService
     public IReadOnlyList<string> GetRecentLogs(int maxCount = 100)
     {
         return _recentLogs.Reverse().Take(maxCount).Reverse().ToList();
+    }
+
+    private async Task ProcessLogQueueAsync()
+    {
+        try
+        {
+            var reader = _logChannel.Reader;
+            while (await reader.WaitToReadAsync(_cts.Token).ConfigureAwait(false))
+            {
+                using var stream = new FileStream(_currentLogFile, FileMode.Append, FileAccess.Write, FileShare.ReadWrite);
+                using var writer = new StreamWriter(stream);
+
+                while (reader.TryRead(out string? logEntry))
+                {
+                    await writer.WriteLineAsync(logEntry).ConfigureAwait(false);
+                }
+
+                await writer.FlushAsync(_cts.Token).ConfigureAwait(false);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch
+        {
+            // Ignore background logger errors
+        }
     }
 
     private void CleanupOldLogs()
@@ -87,5 +109,11 @@ public sealed class FileLoggerService : ILogService
                 // Ignore cleanup errors
             }
         });
+    }
+
+    public void Dispose()
+    {
+        _cts.Cancel();
+        _cts.Dispose();
     }
 }

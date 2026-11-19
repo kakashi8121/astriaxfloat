@@ -6,6 +6,7 @@ namespace AstriaXFloat.Core.Services;
 /// <summary>
 /// Priority-arbitrated, thread-safe state machine for the Dynamic Island.
 /// Arbitrates between concurrent events and handles automatic collapse timers.
+/// Invokes external public events outside synchronization locks to prevent deadlocks.
 /// </summary>
 public sealed class IslandStateMachine : IIslandStateMachine, IDisposable
 {
@@ -60,6 +61,9 @@ public sealed class IslandStateMachine : IIslandStateMachine, IDisposable
 
     public bool RequestState(IslandState state, StatePriority priority, object? context = null, TimeSpan? autoCollapseDuration = null)
     {
+        EventHandler<StateChangeEventArgs>? handler = null;
+        StateChangeEventArgs? args = null;
+
         lock (_stateLock)
         {
             if (_isPaused && state != IslandState.Hidden)
@@ -74,21 +78,32 @@ public sealed class IslandStateMachine : IIslandStateMachine, IDisposable
                 return false;
             }
 
-            ApplyStateTransition(state, priority, context, autoCollapseDuration);
-            return true;
+            (handler, args) = ApplyStateTransitionLocked(state, priority, context, autoCollapseDuration);
         }
+
+        // Fire event outside the lock
+        handler?.Invoke(this, args);
+        return true;
     }
 
     public void ForceState(IslandState state, object? context = null)
     {
+        EventHandler<StateChangeEventArgs>? handler = null;
+        StateChangeEventArgs? args = null;
+
         lock (_stateLock)
         {
-            ApplyStateTransition(state, StatePriority.ManualOverride, context, null);
+            (handler, args) = ApplyStateTransitionLocked(state, StatePriority.ManualOverride, context, null);
         }
+
+        handler?.Invoke(this, args);
     }
 
     public void CollapseToIdle()
     {
+        EventHandler<StateChangeEventArgs>? handler = null;
+        StateChangeEventArgs? args = null;
+
         lock (_stateLock)
         {
             if (_isPaused)
@@ -96,27 +111,38 @@ public sealed class IslandStateMachine : IIslandStateMachine, IDisposable
                 return;
             }
 
-            ApplyStateTransition(IslandState.Idle, StatePriority.Idle, null, null);
+            (handler, args) = ApplyStateTransitionLocked(IslandState.Idle, StatePriority.Idle, null, null);
         }
+
+        handler?.Invoke(this, args);
     }
 
     public void SetPaused(bool paused)
     {
+        EventHandler<StateChangeEventArgs>? handler = null;
+        StateChangeEventArgs? args = null;
+
         lock (_stateLock)
         {
             _isPaused = paused;
             if (paused)
             {
-                ApplyStateTransition(IslandState.Hidden, StatePriority.ManualOverride, null, null);
+                (handler, args) = ApplyStateTransitionLocked(IslandState.Hidden, StatePriority.ManualOverride, null, null);
             }
             else
             {
-                ApplyStateTransition(IslandState.Idle, StatePriority.Idle, null, null);
+                (handler, args) = ApplyStateTransitionLocked(IslandState.Idle, StatePriority.Idle, null, null);
             }
         }
+
+        handler?.Invoke(this, args);
     }
 
-    private void ApplyStateTransition(IslandState newState, StatePriority priority, object? context, TimeSpan? autoCollapseDuration)
+    private (EventHandler<StateChangeEventArgs>? Handler, StateChangeEventArgs Args) ApplyStateTransitionLocked(
+        IslandState newState,
+        StatePriority priority,
+        object? context,
+        TimeSpan? autoCollapseDuration)
     {
         // Cancel existing timer
         _autoCollapseCts?.Cancel();
@@ -130,7 +156,8 @@ public sealed class IslandStateMachine : IIslandStateMachine, IDisposable
 
         _logger?.Debug($"Island state changed: {previousState} -> {newState} [Priority: {priority}]");
 
-        StateChanged?.Invoke(this, new StateChangeEventArgs(previousState, newState, context));
+        var handler = StateChanged;
+        var args = new StateChangeEventArgs(previousState, newState, context);
 
         // If an auto-collapse duration is specified and state is transient, start timer
         if (autoCollapseDuration.HasValue && autoCollapseDuration.Value > TimeSpan.Zero && newState != IslandState.Idle)
@@ -143,13 +170,18 @@ public sealed class IslandStateMachine : IIslandStateMachine, IDisposable
                 try
                 {
                     await Task.Delay(autoCollapseDuration.Value, cts.Token).ConfigureAwait(false);
+                    EventHandler<StateChangeEventArgs>? autoHandler = null;
+                    StateChangeEventArgs? autoArgs = null;
+
                     lock (_stateLock)
                     {
                         if (!cts.IsCancellationRequested && _currentState == newState)
                         {
-                            ApplyStateTransition(IslandState.Idle, StatePriority.Idle, null, null);
+                            (autoHandler, autoArgs) = ApplyStateTransitionLocked(IslandState.Idle, StatePriority.Idle, null, null);
                         }
                     }
+
+                    autoHandler?.Invoke(this, autoArgs!);
                 }
                 catch (OperationCanceledException)
                 {
@@ -157,6 +189,8 @@ public sealed class IslandStateMachine : IIslandStateMachine, IDisposable
                 }
             }, cts.Token);
         }
+
+        return (handler, args);
     }
 
     public void Dispose()

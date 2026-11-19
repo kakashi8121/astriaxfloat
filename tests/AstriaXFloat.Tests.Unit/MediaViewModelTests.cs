@@ -52,11 +52,11 @@ public sealed class MediaViewModelTests
         {
             CurrentTrack = new MediaTrackInfo
             {
-                Title = "Starboy",
-                Artist = "The Weeknd",
+                Title = "Ambient Echoes",
+                Artist = "Synth Horizon",
                 IsPlaying = true,
-                Duration = TimeSpan.FromSeconds(230),
-                Position = TimeSpan.FromSeconds(115)
+                Duration = TimeSpan.FromSeconds(240),
+                Position = TimeSpan.FromSeconds(120)
             }
         };
 
@@ -64,8 +64,8 @@ public sealed class MediaViewModelTests
         var vm = new MediaViewModel(mockService);
 
         // Assert
-        Assert.Equal("Starboy", vm.Title);
-        Assert.Equal("The Weeknd", vm.Artist);
+        Assert.Equal("Ambient Echoes", vm.Title);
+        Assert.Equal("Synth Horizon", vm.Artist);
         Assert.True(vm.IsPlaying);
         Assert.Equal(50.0, vm.ProgressPercentage);
     }
