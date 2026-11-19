@@ -1,7 +1,10 @@
+using System.Collections.ObjectModel;
 using System.Windows.Input;
 using System.Windows.Threading;
+using AstriaXFloat.App.Services;
 using AstriaXFloat.Core.Interfaces;
 using AstriaXFloat.Core.Models;
+using AstriaXFloat.Core.Services;
 using AstriaXFloat.Platform.Services;
 
 namespace AstriaXFloat.App.ViewModels;
@@ -14,8 +17,13 @@ public sealed class ExpandedDashboardViewModel : ViewModelBase
     private readonly IKeepAwakeService _keepAwakeService;
     private readonly Action _openSettingsAction;
 
-    // Pagination
-    private int _currentPage = 0; // 0 = Page 1, 1 = Page 2
+    // Pagination (0 = Page 1, 1 = Page 2, 2 = Page 3: Plugins)
+    private int _currentPage = 0;
+
+    // Dynamic Hover Name Banner
+    private string _hoveredOptionName = string.Empty;
+    private string _hoveredOptionDescription = string.Empty;
+    private bool _isOptionHovered;
 
     // Page 1: To-Do, Counter, Storage, Calendar
     private int _todoCount = 2;
@@ -35,21 +43,73 @@ public sealed class ExpandedDashboardViewModel : ViewModelBase
     private string _clipboardPreview = "Copy something";
     private string _notesText = "Write something";
 
+    // Page 3: Enabled Plugins & Tools
+    private ObservableCollection<PluginItem> _enabledPlugins = new();
+
     public int CurrentPage
     {
         get => _currentPage;
         set
         {
-            if (SetProperty(ref _currentPage, value))
+            int clamped = Math.Clamp(value, 0, 2);
+            if (SetProperty(ref _currentPage, clamped))
             {
                 OnPropertyChanged(nameof(IsPage1));
                 OnPropertyChanged(nameof(IsPage2));
+                OnPropertyChanged(nameof(IsPage3));
+                OnPropertyChanged(nameof(ActiveBannerText));
             }
         }
     }
 
     public bool IsPage1 => CurrentPage == 0;
     public bool IsPage2 => CurrentPage == 1;
+    public bool IsPage3 => CurrentPage == 2;
+
+    // Hover Banner Properties
+    public string HoveredOptionName
+    {
+        get => _hoveredOptionName;
+        private set => SetProperty(ref _hoveredOptionName, value);
+    }
+
+    public string HoveredOptionDescription
+    {
+        get => _hoveredOptionDescription;
+        private set => SetProperty(ref _hoveredOptionDescription, value);
+    }
+
+    public bool IsOptionHovered
+    {
+        get => _isOptionHovered;
+        private set => SetProperty(ref _isOptionHovered, value);
+    }
+
+    public string ActiveBannerText
+    {
+        get
+        {
+            if (IsOptionHovered && !string.IsNullOrWhiteSpace(HoveredOptionName))
+            {
+                return string.IsNullOrWhiteSpace(HoveredOptionDescription)
+                    ? HoveredOptionName
+                    : $"{HoveredOptionName} · {HoveredOptionDescription}";
+            }
+
+            return CurrentPage switch
+            {
+                1 => "Media · title, art and controls for what is playing",
+                2 => "Plugins · browse, launch, and customize all 45 tools",
+                _ => "System & Workspace · quick controls, counters and calendar"
+            };
+        }
+    }
+
+    public ObservableCollection<PluginItem> EnabledPlugins
+    {
+        get => _enabledPlugins;
+        private set => SetProperty(ref _enabledPlugins, value);
+    }
 
     // Page 1 Properties
     public int TodoCount
@@ -130,6 +190,10 @@ public sealed class ExpandedDashboardViewModel : ViewModelBase
     public ICommand PreviousPageCommand { get; }
     public ICommand SetPageCommand { get; }
 
+    public ICommand HoverOptionCommand { get; }
+    public ICommand LeaveOptionCommand { get; }
+    public ICommand RunPluginCommand { get; }
+
     public ICommand IncrementCounterCommand { get; }
     public ICommand DecrementCounterCommand { get; }
     public ICommand ToggleTodoCommand { get; }
@@ -147,6 +211,11 @@ public sealed class ExpandedDashboardViewModel : ViewModelBase
     public ICommand LaunchSnippingToolCommand { get; }
     public ICommand LaunchNotepadCommand { get; }
     public ICommand LaunchTaskManagerCommand { get; }
+    public ICommand LaunchPasswordGeneratorCommand { get; }
+    public ICommand LaunchDiceCommand { get; }
+    public ICommand LaunchPingCheckCommand { get; }
+    public ICommand LaunchDisplayModeCommand { get; }
+    public ICommand LaunchDesktopsCommand { get; }
 
     public ExpandedDashboardViewModel(
         IConfigService configService,
@@ -167,13 +236,34 @@ public sealed class ExpandedDashboardViewModel : ViewModelBase
         _pomodoroTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         _pomodoroTimer.Tick += OnPomodoroTick;
 
-        // Navigation
-        NextPageCommand = new RelayCommand(() => CurrentPage = (CurrentPage + 1) % 2);
-        PreviousPageCommand = new RelayCommand(() => CurrentPage = CurrentPage == 0 ? 1 : 0);
+        // Navigation across 3 pages
+        NextPageCommand = new RelayCommand(() => CurrentPage = (CurrentPage + 1) % 3);
+        PreviousPageCommand = new RelayCommand(() => CurrentPage = CurrentPage == 0 ? 2 : CurrentPage - 1);
         SetPageCommand = new RelayCommand(p =>
         {
             if (p is int page) CurrentPage = page;
             else if (int.TryParse(p?.ToString(), out int parsed)) CurrentPage = parsed;
+        });
+
+        // Hover Context Banners
+        HoverOptionCommand = new RelayCommand(p =>
+        {
+            if (p is string str)
+            {
+                var parts = str.Split('|');
+                SetHover(parts[0], parts.Length > 1 ? parts[1] : string.Empty);
+            }
+        });
+        LeaveOptionCommand = new RelayCommand(ClearHover);
+
+        // Plugin Execution
+        RunPluginCommand = new RelayCommand(p =>
+        {
+            if (p is PluginItem plugin)
+            {
+                string res = PluginLauncherService.ExecutePlugin(plugin);
+                SetHover(plugin.Name, res);
+            }
         });
 
         // Widget Actions
@@ -234,7 +324,65 @@ public sealed class ExpandedDashboardViewModel : ViewModelBase
         LaunchNotepadCommand = new RelayCommand(SystemToolsService.LaunchNotepad);
         LaunchTaskManagerCommand = new RelayCommand(SystemToolsService.LaunchTaskManager);
 
+        // Quick interactive plugins
+        LaunchPasswordGeneratorCommand = new RelayCommand(() =>
+        {
+            string pwd = PluginLauncherService.GenerateSecurePassword(16);
+            PluginLauncherService.TrySetClipboard(pwd);
+            SetHover("Password Generator", $"Generated & copied: {pwd}");
+        });
+
+        LaunchDiceCommand = new RelayCommand(() =>
+        {
+            var p = PluginCatalogService.GetAllPlugins().FirstOrDefault(x => x.Id == "dice");
+            string result = p != null ? PluginLauncherService.ExecutePlugin(p) : "Rolled dice";
+            SetHover("Dice Roll", $"{result} (Click again to re-roll)");
+        });
+
+        LaunchPingCheckCommand = new RelayCommand(() =>
+        {
+            string pingRes = PluginLauncherService.CheckPingLatency("8.8.8.8");
+            SetHover("Ping Monitor", pingRes);
+        });
+
+        LaunchDisplayModeCommand = new RelayCommand(() =>
+        {
+            var p = PluginCatalogService.GetAllPlugins().FirstOrDefault(x => x.Id == "display_mode");
+            string res = p != null ? PluginLauncherService.ExecutePlugin(p) : "Opened Windows Projection Menu";
+            SetHover("Display Mode", res);
+        });
+
+        LaunchDesktopsCommand = new RelayCommand(() =>
+        {
+            var p = PluginCatalogService.GetAllPlugins().FirstOrDefault(x => x.Id == "desktops");
+            string res = p != null ? PluginLauncherService.ExecutePlugin(p) : "Switched to Task View / Desktops";
+            SetHover("Desktops", res);
+        });
+
         _audioService.VolumeChanged += (_, _) => OnPropertyChanged(nameof(IsMicMuted));
+
+        // Keep Page 3 in sync when plugins are enabled/disabled in Settings
+        _configService.SettingsChanged += (_, s) =>
+        {
+            var plugins = PluginCatalogService.GetPluginsWithSettings(s.PluginStates ?? new());
+            EnabledPlugins = new ObservableCollection<PluginItem>(plugins.Where(p => p.IsEnabled));
+        };
+    }
+
+    public void SetHover(string name, string description)
+    {
+        HoveredOptionName = name;
+        HoveredOptionDescription = description;
+        IsOptionHovered = true;
+        OnPropertyChanged(nameof(ActiveBannerText));
+    }
+
+    public void ClearHover()
+    {
+        IsOptionHovered = false;
+        HoveredOptionName = string.Empty;
+        HoveredOptionDescription = string.Empty;
+        OnPropertyChanged(nameof(ActiveBannerText));
     }
 
     private void OnPomodoroTick(object? sender, EventArgs e)
@@ -264,8 +412,33 @@ public sealed class ExpandedDashboardViewModel : ViewModelBase
         DiskUsedPercent = usedPercent;
 
         // Sample clipboard snippet safely
-        ClipboardPreview = SystemToolsService.GetClipboardPreview();
+        ClipboardPreview = GetSafeClipboardPreview();
 
         IsCoffeeActive = _keepAwakeService.IsKeepAwakeActive;
+
+        // Refresh enabled plugins for Page 3
+        var settings = _configService.CurrentSettings;
+        var plugins = PluginCatalogService.GetPluginsWithSettings(settings.PluginStates ?? new());
+        EnabledPlugins = new ObservableCollection<PluginItem>(plugins.Where(p => p.IsEnabled));
+    }
+
+    private static string GetSafeClipboardPreview()
+    {
+        try
+        {
+            if (System.Windows.Clipboard.ContainsText())
+            {
+                string text = System.Windows.Clipboard.GetText().Trim();
+                if (!string.IsNullOrWhiteSpace(text))
+                {
+                    return text.Length > 28 ? text.Substring(0, 25) + "..." : text;
+                }
+            }
+        }
+        catch
+        {
+        }
+
+        return "Copy something";
     }
 }

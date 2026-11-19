@@ -127,4 +127,5 @@ public sealed record AppSettings
     public PerformanceSettings Performance { get; init; } = new();
     public HotkeySettings Hotkeys { get; init; } = new();
     public WeatherSettings Weather { get; init; } = new();
+    public Dictionary<string, bool> PluginStates { get; init; } = new();
 }

@@ -1,7 +1,10 @@
+using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Windows.Input;
+using AstriaXFloat.App.Services;
 using AstriaXFloat.Core.Interfaces;
 using AstriaXFloat.Core.Models;
+using AstriaXFloat.Core.Services;
 
 namespace AstriaXFloat.App.ViewModels;
 
@@ -12,6 +15,13 @@ public sealed class SettingsViewModel : ViewModelBase
 
     private int _selectedTabIndex = 0;
     private string _statusMessage = "Ready";
+
+    // Plugins Catalog (All 45 Plugins)
+    private readonly List<PluginItem> _allPlugins = new();
+    private ObservableCollection<PluginItem> _filteredPlugins = new();
+    private string _pluginSearchQuery = string.Empty;
+    private PluginCategory _selectedPluginCategory = PluginCategory.All;
+    private readonly Dictionary<string, bool> _pluginStates = new();
 
     // Appearance
     private double _cornerRadius = 18.0;
@@ -259,15 +269,78 @@ public sealed class SettingsViewModel : ViewModelBase
     public string AppVersionInfo => "1.0.0 (Production)";
     public string DeveloperInfo => "sriharee(Kakashi)";
 
+    public ObservableCollection<PluginItem> FilteredPlugins
+    {
+        get => _filteredPlugins;
+        private set => SetProperty(ref _filteredPlugins, value);
+    }
+
+    public string PluginSearchQuery
+    {
+        get => _pluginSearchQuery;
+        set
+        {
+            if (SetProperty(ref _pluginSearchQuery, value))
+            {
+                ApplyPluginFilter();
+            }
+        }
+    }
+
+    public PluginCategory SelectedPluginCategory
+    {
+        get => _selectedPluginCategory;
+        set
+        {
+            if (SetProperty(ref _selectedPluginCategory, value))
+            {
+                ApplyPluginFilter();
+            }
+        }
+    }
+
     public ICommand SaveCommand { get; }
     public ICommand ResetDefaultsCommand { get; }
     public ICommand ApplyProfileCommand { get; }
     public ICommand RefreshDiagnosticsCommand { get; }
+    public ICommand FilterCategoryCommand { get; }
+    public ICommand TogglePluginCommand { get; }
+    public ICommand RunPluginCommand { get; }
 
     public SettingsViewModel(IConfigService configService, ILogService? logger = null)
     {
         _configService = configService;
         _logger = logger;
+
+        FilterCategoryCommand = new RelayCommand(catParam =>
+        {
+            if (catParam is PluginCategory cat)
+            {
+                SelectedPluginCategory = cat;
+            }
+            else if (Enum.TryParse<PluginCategory>(catParam?.ToString(), out var parsedCat))
+            {
+                SelectedPluginCategory = parsedCat;
+            }
+        });
+
+        TogglePluginCommand = new RelayCommand(pluginParam =>
+        {
+            if (pluginParam is PluginItem plugin)
+            {
+                _pluginStates[plugin.Id] = plugin.IsEnabled;
+                StatusMessage = $"{plugin.Name} is now {(plugin.IsEnabled ? "Enabled" : "Disabled")}.";
+            }
+        });
+
+        RunPluginCommand = new RelayCommand(pluginParam =>
+        {
+            if (pluginParam is PluginItem plugin)
+            {
+                string msg = PluginLauncherService.ExecutePlugin(plugin);
+                StatusMessage = msg;
+            }
+        });
 
         LoadFromSettings(_configService.CurrentSettings);
 
@@ -329,7 +402,40 @@ public sealed class SettingsViewModel : ViewModelBase
         _disableAnimations = s.Performance.DisableAnimations;
         _disableBlur = s.Performance.DisableBlur;
 
+        // Plugins initialization
+        _pluginStates.Clear();
+        if (s.PluginStates != null)
+        {
+            foreach (var kvp in s.PluginStates)
+            {
+                _pluginStates[kvp.Key] = kvp.Value;
+            }
+        }
+
+        _allPlugins.Clear();
+        _allPlugins.AddRange(PluginCatalogService.GetPluginsWithSettings(_pluginStates));
+        ApplyPluginFilter();
+
         OnPropertyChanged(string.Empty);
+    }
+
+    private void ApplyPluginFilter()
+    {
+        var query = _pluginSearchQuery?.Trim().ToLowerInvariant() ?? string.Empty;
+        var filtered = _allPlugins.Where(p =>
+        {
+            bool matchesCategory = _selectedPluginCategory == PluginCategory.All || p.Category == _selectedPluginCategory;
+            if (!matchesCategory) return false;
+
+            if (string.IsNullOrEmpty(query)) return true;
+
+            return p.Name.ToLowerInvariant().Contains(query) ||
+                   p.Description.ToLowerInvariant().Contains(query) ||
+                   p.Author.ToLowerInvariant().Contains(query) ||
+                   p.TechStack.ToLowerInvariant().Contains(query);
+        }).ToList();
+
+        FilteredPlugins = new ObservableCollection<PluginItem>(filtered);
     }
 
     public AppSettings BuildSettings()
@@ -338,6 +444,7 @@ public sealed class SettingsViewModel : ViewModelBase
         return current with
         {
             ActiveProfile = _activeProfile,
+            PluginStates = new Dictionary<string, bool>(_pluginStates),
             Appearance = current.Appearance with
             {
                 CornerRadius = _cornerRadius,

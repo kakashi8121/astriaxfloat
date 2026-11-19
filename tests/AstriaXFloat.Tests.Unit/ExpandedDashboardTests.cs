@@ -76,22 +76,52 @@ public class ExpandedDashboardTests
     }
 
     [Fact]
-    public void Pagination_DefaultsToPage1_SwitchesCorrectly()
+    public void Pagination_DefaultsToPage1_SwitchesAcrossAllThreePages()
     {
         var (vm, _) = CreateViewModel();
 
         Assert.Equal(0, vm.CurrentPage);
         Assert.True(vm.IsPage1);
         Assert.False(vm.IsPage2);
+        Assert.False(vm.IsPage3);
 
         vm.NextPageCommand.Execute(null);
         Assert.Equal(1, vm.CurrentPage);
         Assert.False(vm.IsPage1);
         Assert.True(vm.IsPage2);
+        Assert.False(vm.IsPage3);
 
-        vm.PreviousPageCommand.Execute(null);
+        vm.NextPageCommand.Execute(null);
+        Assert.Equal(2, vm.CurrentPage);
+        Assert.False(vm.IsPage1);
+        Assert.False(vm.IsPage2);
+        Assert.True(vm.IsPage3);
+
+        vm.NextPageCommand.Execute(null);
         Assert.Equal(0, vm.CurrentPage);
         Assert.True(vm.IsPage1);
+
+        vm.PreviousPageCommand.Execute(null);
+        Assert.Equal(2, vm.CurrentPage);
+        Assert.True(vm.IsPage3);
+    }
+
+    [Fact]
+    public void HoverOption_UpdatesHoverStateAndBannerText()
+    {
+        var (vm, _) = CreateViewModel();
+
+        Assert.False(vm.IsOptionHovered);
+
+        vm.SetHover("Focus Timer", "25:00 countdown timer");
+        Assert.True(vm.IsOptionHovered);
+        Assert.Equal("Focus Timer", vm.HoveredOptionName);
+        Assert.Equal("25:00 countdown timer", vm.HoveredOptionDescription);
+        Assert.Contains("Focus Timer · 25:00 countdown timer", vm.ActiveBannerText);
+
+        vm.ClearHover();
+        Assert.False(vm.IsOptionHovered);
+        Assert.True(string.IsNullOrEmpty(vm.HoveredOptionName));
     }
 
     [Fact]
@@ -173,7 +203,7 @@ public class ExpandedDashboardTests
     }
 
     [Fact]
-    public void RefreshOnExpand_UpdatesDateStrings()
+    public void RefreshOnExpand_UpdatesDateStringsAndLoadsPlugins()
     {
         var (vm, _) = CreateViewModel();
 
@@ -182,5 +212,6 @@ public class ExpandedDashboardTests
         Assert.False(string.IsNullOrWhiteSpace(vm.DayOfWeekShort));
         Assert.False(string.IsNullOrWhiteSpace(vm.DayOfMonth));
         Assert.NotNull(vm.ClipboardPreview);
+        Assert.NotEmpty(vm.EnabledPlugins);
     }
 }

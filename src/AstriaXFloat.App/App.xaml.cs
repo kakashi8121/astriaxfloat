@@ -268,6 +268,16 @@ public partial class App : System.Windows.Application
             {
                 _settingsViewModel = new SettingsViewModel(_configService!, _logger);
                 _settingsWindow = new SettingsWindow(_settingsViewModel);
+                _settingsWindow.Closed += (_, _) =>
+                {
+                    _settingsWindow = null;
+                    _settingsViewModel = null;
+                };
+            }
+
+            if (_configService != null)
+            {
+                _settingsViewModel.LoadFromSettings(_configService.CurrentSettings);
             }
 
             _settingsWindow.Show();

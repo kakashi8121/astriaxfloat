@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using System.Windows;
 using AstriaXFloat.Platform.Native;
 
 namespace AstriaXFloat.Platform.Services;
@@ -54,26 +53,6 @@ public static class SystemToolsService
     public static void LaunchTaskManager()
     {
         TryStartProcess("taskmgr.exe");
-    }
-
-    public static string GetClipboardPreview()
-    {
-        try
-        {
-            if (Clipboard.ContainsText())
-            {
-                string text = Clipboard.GetText().Trim();
-                if (!string.IsNullOrWhiteSpace(text))
-                {
-                    return text.Length > 28 ? text.Substring(0, 25) + "..." : text;
-                }
-            }
-        }
-        catch
-        {
-        }
-
-        return "Copy something";
     }
 
     private static void TryStartProcess(string fileName)
