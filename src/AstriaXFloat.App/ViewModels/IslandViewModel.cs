@@ -20,6 +20,7 @@ public sealed class IslandViewModel : ViewModelBase
     private bool _isVisible = true;
 
     private readonly DispatcherTimer _clockTimer;
+    private readonly DispatcherTimer _leaveDebounceTimer;
 
     public IslandState CurrentState
     {
@@ -95,6 +96,7 @@ public sealed class IslandViewModel : ViewModelBase
         IMediaMonitorService mediaService,
         IPowerMonitorService powerService,
         IAudioMonitorService audioService,
+        IKeepAwakeService keepAwakeService,
         Action openSettingsAction,
         ILogService? logger = null)
     {
@@ -109,17 +111,21 @@ public sealed class IslandViewModel : ViewModelBase
             configService,
             stateMachine,
             Media,
-            powerService,
             audioService,
+            keepAwakeService,
             openSettingsAction);
 
         _stateMachine.StateChanged += OnStateMachineChanged;
         _configService.SettingsChanged += OnSettingsChanged;
 
-        // True 0% Idle CPU clock timer: Aligns to exact minute boundary, ticks once per minute!
+        // True 0% Idle CPU clock timer: Aligns to exact minute boundary
         _clockTimer = new DispatcherTimer(DispatcherPriority.Background);
         _clockTimer.Tick += OnClockTimerTick;
         ScheduleNextMinuteClockTick();
+
+        // 220ms grace period debounce for hover exit
+        _leaveDebounceTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(220) };
+        _leaveDebounceTimer.Tick += OnLeaveDebounceTick;
 
         UpdateDimensionsForCurrentState();
     }
@@ -173,17 +179,27 @@ public sealed class IslandViewModel : ViewModelBase
 
     public void OnMouseEnter()
     {
+        _leaveDebounceTimer.Stop();
         IsHovered = true;
-        if (CurrentState == IslandState.Idle)
+
+        // Hover directly expands into the full widget board!
+        if (CurrentState is IslandState.Idle or IslandState.HoverPeek or IslandState.Media)
         {
-            _stateMachine.RequestState(IslandState.HoverPeek, StatePriority.HoverPeek);
+            _stateMachine.RequestState(IslandState.Expanded, StatePriority.Expanded);
         }
     }
 
     public void OnMouseLeave()
     {
         IsHovered = false;
-        if (CurrentState == IslandState.HoverPeek)
+        // Start debounce timer to close smoothly when mouse moves away
+        _leaveDebounceTimer.Start();
+    }
+
+    private void OnLeaveDebounceTick(object? sender, EventArgs e)
+    {
+        _leaveDebounceTimer.Stop();
+        if (!IsHovered && CurrentState == IslandState.Expanded)
         {
             _stateMachine.CollapseToIdle();
         }
@@ -218,7 +234,7 @@ public sealed class IslandViewModel : ViewModelBase
         _isVisible = visible;
         if (!visible)
         {
-            _clockTimer.Stop(); // Suspend timer completely when hidden
+            _clockTimer.Stop();
         }
         else
         {
@@ -238,7 +254,8 @@ public sealed class IslandViewModel : ViewModelBase
             IslandState.Media => (280.0, 38.0, 19.0),
             IslandState.SystemHud => (240.0, 44.0, 22.0),
             IslandState.Notification => (380.0, 64.0, 20.0),
-            IslandState.Expanded => (behavior.ExpandedWidth, behavior.ExpandedHeight, 24.0),
+            // Multi-widget board matching photos
+            IslandState.Expanded => (710.0, 250.0, 22.0),
             IslandState.Hidden => (0.0, 0.0, 0.0),
             _ => (behavior.IdleWidth, behavior.IdleHeight, behavior.IdleHeight / 2.0)
         };

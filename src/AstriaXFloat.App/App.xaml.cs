@@ -24,6 +24,7 @@ public partial class App : System.Windows.Application
     private IPowerMonitorService? _powerService;
     private IFullscreenDetector? _fullscreenDetector;
     private IHotkeyService? _hotkeyService;
+    private IKeepAwakeService? _keepAwakeService;
 
     private IslandViewModel? _islandViewModel;
     private IslandWindow? _islandWindow;
@@ -72,6 +73,7 @@ public partial class App : System.Windows.Application
         _powerService = new WindowsPowerMonitor(_logger);
         _fullscreenDetector = new WinEventGameDetector(_logger);
         _hotkeyService = new Win32HotkeyService(_logger);
+        _keepAwakeService = new KeepAwakeService(_logger);
 
         // 5. Initialize Settings View & Model
         _settingsViewModel = new SettingsViewModel(_configService, _logger);
@@ -84,6 +86,7 @@ public partial class App : System.Windows.Application
             _mediaService,
             _powerService,
             _audioService,
+            _keepAwakeService,
             OpenSettings,
             _logger);
 

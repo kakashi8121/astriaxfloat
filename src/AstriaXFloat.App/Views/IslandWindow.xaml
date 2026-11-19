@@ -4,7 +4,7 @@
         xmlns:views="clr-namespace:AstriaXFloat.App.Views.Components"
         Title="AstriaXFloat Dynamic Island"
         Icon="pack://application:,,,/Assets/app.ico"
-        Width="520" Height="220"
+        Width="760" Height="290"
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent"

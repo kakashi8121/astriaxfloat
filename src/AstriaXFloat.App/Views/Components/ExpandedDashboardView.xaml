@@ -5,204 +5,717 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d" 
-             d:DesignHeight="180" d:DesignWidth="460">
-    <Grid Margin="16,14">
+             d:DesignHeight="250" d:DesignWidth="710">
+
+    <Grid Margin="12,10">
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!-- TOP BAR: Header Clock, Weather, & Quick Actions -->
-        <Grid Grid.Row="0" Margin="0,0,0,10">
+        <!-- ================= PAGE 1 ================= -->
+        <Grid Grid.Row="0">
+            <Grid.Style>
+                <Style TargetType="Grid">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding ExpandedDashboard.IsPage1}" Value="True">
+                            <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
+
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
-            <!-- Time & Date & Weather -->
-            <StackPanel Grid.Column="0">
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="{Binding ExpandedDashboard.CurrentTime}"
-                               FontFamily="Segoe UI Variable Display, Segoe UI, sans-serif"
-                               FontSize="20"
-                               FontWeight="Bold"
-                               Foreground="#F9FAFB"
-                               VerticalAlignment="Center" />
-                    <TextBlock Text="•" Margin="8,0" Foreground="#6B7280" VerticalAlignment="Center" />
-                    <TextBlock Text="{Binding ExpandedDashboard.CurrentDate}"
-                               FontFamily="Segoe UI Variable Text, Segoe UI, sans-serif"
-                               FontSize="13"
-                               Foreground="#9CA3AF"
-                               VerticalAlignment="Center" />
+            <!-- LEFT: Analog Clock Card -->
+            <Border Grid.Column="0"
+                    Width="116" Height="184"
+                    Background="#191B1A"
+                    BorderBrush="#21FFFFFF"
+                    BorderThickness="1"
+                    CornerRadius="16"
+                    Margin="0,0,10,0">
+                <Grid VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <controls:AnalogClockControl />
+                </Grid>
+            </Border>
+
+            <!-- RIGHT: Grid of Tiles (2 Rows) -->
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- ROW 1 -->
+                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
+                    <!-- To-Do Tile -->
+                    <Button Command="{Binding ExpandedDashboard.ToggleTodoCommand}"
+                            Style="{x:Null}"
+                            Cursor="Hand">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border Width="145" Height="60"
+                                        Background="#191B1A"
+                                        BorderBrush="#21FFFFFF"
+                                        BorderThickness="1"
+                                        CornerRadius="14"
+                                        Margin="0,0,8,0"
+                                        Padding="10,8">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <!-- Ring Progress -->
+                                        <Border Grid.Column="0" Width="36" Height="36"
+                                                CornerRadius="18"
+                                                BorderBrush="#84CC16"
+                                                BorderThickness="2.5"
+                                                Margin="0,0,8,0">
+                                            <TextBlock Text="{Binding ExpandedDashboard.TodoCount}"
+                                                       FontSize="11.5"
+                                                       FontWeight="Bold"
+                                                       Foreground="#D9F99D"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Text="To-do" FontSize="11" Foreground="#9CA3AF" />
+                                            <TextBlock Text="{Binding ExpandedDashboard.TodoTitle}"
+                                                       FontSize="12"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="#F3F4F6"
+                                                       TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+
+                    <!-- Text / Type Tool Tile -->
+                    <Button Command="{Binding ExpandedDashboard.LaunchNotepadCommand}"
+                            Style="{x:Null}" Cursor="Hand">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border Width="62" Height="60"
+                                        Background="#191B1A"
+                                        BorderBrush="#21FFFFFF"
+                                        BorderThickness="1"
+                                        CornerRadius="14"
+                                        Margin="0,0,8,0">
+                                    <TextBlock Text="T"
+                                               FontSize="16"
+                                               FontFamily="Georgia, serif"
+                                               Foreground="#CBD5E1"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center" />
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+
+                    <!-- Gallery / Screenshot Tile -->
+                    <Button Command="{Binding ExpandedDashboard.LaunchSnippingToolCommand}"
+                            Style="{x:Null}" Cursor="Hand">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border Width="62" Height="60"
+                                        Background="#191B1A"
+                                        BorderBrush="#21FFFFFF"
+                                        BorderThickness="1"
+                                        CornerRadius="14"
+                                        Margin="0,0,8,0">
+                                    <Grid>
+                                        <Ellipse Width="5" Height="5" Fill="#86EFAC" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,6,6,0" />
+                                        <TextBlock Text="🖼" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Grid>
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+
+                    <!-- Calculator Tile -->
+                    <Button Command="{Binding ExpandedDashboard.LaunchCalculatorCommand}"
+                            Style="{x:Null}" Cursor="Hand">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border Width="62" Height="60"
+                                        Background="#191B1A"
+                                        BorderBrush="#21FFFFFF"
+                                        BorderThickness="1"
+                                        CornerRadius="14"
+                                        Margin="0,0,8,0">
+                                    <Grid>
+                                        <Ellipse Width="5" Height="5" Fill="#86EFAC" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,6,6,0" />
+                                        <TextBlock Text="🖩" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Grid>
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+
+                    <!-- Activity Rings Tile -->
+                    <Border Width="62" Height="60"
+                            Background="#191B1A"
+                            BorderBrush="#21FFFFFF"
+                            BorderThickness="1"
+                            CornerRadius="14">
+                        <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Ellipse Width="34" Height="34" Stroke="#26FFFFFF" StrokeThickness="2" />
+                            <Ellipse Width="26" Height="26" Stroke="#34D399" StrokeThickness="2.5" />
+                            <Ellipse Width="18" Height="18" Stroke="#6EE7B7" StrokeThickness="2" />
+                        </Grid>
+                    </Border>
                 </StackPanel>
-                <TextBlock Text="{Binding ExpandedDashboard.WeatherSummary}"
-                           FontFamily="Segoe UI Variable Text, Segoe UI, sans-serif"
-                           FontSize="11"
-                           Foreground="#60A5FA"
-                           Margin="0,2,0,0" />
+
+                <!-- ROW 2 -->
+                <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,8">
+                    <!-- C: Free Storage Tile -->
+                    <Border Width="145" Height="60"
+                            Background="#191B1A"
+                            BorderBrush="#21FFFFFF"
+                            BorderThickness="1"
+                            CornerRadius="14"
+                            Margin="0,0,8,0"
+                            Padding="10,8">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <!-- Progress Ring -->
+                            <Border Grid.Column="0" Width="36" Height="36"
+                                    CornerRadius="18"
+                                    BorderBrush="#F59E0B"
+                                    BorderThickness="2.5"
+                                    Margin="0,0,8,0">
+                                <TextBlock Text="{Binding ExpandedDashboard.DiskUsedPercent, StringFormat='{}{0}%'}"
+                                           FontSize="10"
+                                           FontWeight="Bold"
+                                           Foreground="#FDE68A"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center" />
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="C: free" FontSize="11" Foreground="#9CA3AF" />
+                                <TextBlock Text="{Binding ExpandedDashboard.DiskFreeGb, StringFormat='{}{0} GB'}"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           Foreground="#F3F4F6" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Calendar Date Tile -->
+                    <Border Width="62" Height="60"
+                            Background="#191B1A"
+                            BorderBrush="#21FFFFFF"
+                            BorderThickness="1"
+                            CornerRadius="14"
+                            Margin="0,0,8,0">
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <TextBlock Text="{Binding ExpandedDashboard.DayOfWeekShort}" FontSize="10" FontWeight="SemiBold" Foreground="#9CA3AF" HorizontalAlignment="Center" />
+                            <TextBlock Text="{Binding ExpandedDashboard.DayOfMonth}" FontSize="16" FontWeight="Bold" Foreground="#F3F4F6" HorizontalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Rocket App Launcher Tile -->
+                    <Button Command="{Binding ExpandedDashboard.LaunchTaskManagerCommand}"
+                            Style="{x:Null}" Cursor="Hand">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border Width="62" Height="60"
+                                        Background="#191B1A"
+                                        BorderBrush="#21FFFFFF"
+                                        BorderThickness="1"
+                                        CornerRadius="14"
+                                        Margin="0,0,8,0">
+                                    <TextBlock Text="🚀" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+
+                    <!-- QR Scanner Tile -->
+                    <Button Command="{Binding ExpandedDashboard.OpenSettingsCommand}"
+                            Style="{x:Null}" Cursor="Hand">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border Width="62" Height="60"
+                                        Background="#191B1A"
+                                        BorderBrush="#21FFFFFF"
+                                        BorderThickness="1"
+                                        CornerRadius="14"
+                                        Margin="0,0,8,0">
+                                    <TextBlock Text="⛶" FontSize="18" Foreground="#E2E8F0" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+
+                    <!-- Microphone Tile -->
+                    <Button Command="{Binding ExpandedDashboard.ToggleMicMuteCommand}"
+                            Style="{x:Null}" Cursor="Hand">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border Width="62" Height="60"
+                                        Background="#191B1A"
+                                        BorderBrush="#21FFFFFF"
+                                        BorderThickness="1"
+                                        CornerRadius="14">
+                                    <Grid>
+                                        <Ellipse Width="5" Height="5" Fill="#86EFAC" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,6,6,0" />
+                                        <TextBlock Text="🎙" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Grid>
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                </StackPanel>
+
+                <!-- ROW 3: Counter Tile -->
+                <StackPanel Grid.Row="2" Orientation="Horizontal">
+                    <Border Width="68" Height="50"
+                            Background="#191B1A"
+                            BorderBrush="#21FFFFFF"
+                            BorderThickness="1"
+                            CornerRadius="12">
+                        <Grid Margin="6,4">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0"
+                                       Text="{Binding ExpandedDashboard.CounterValue}"
+                                       FontSize="13"
+                                       FontWeight="Bold"
+                                       Foreground="#F3F4F6"
+                                       HorizontalAlignment="Center" />
+                            <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center">
+                                <Button Content="−"
+                                        Command="{Binding ExpandedDashboard.DecrementCounterCommand}"
+                                        Style="{x:Null}"
+                                        Foreground="#9CA3AF"
+                                        FontSize="11"
+                                        Margin="0,0,8,0"
+                                        Cursor="Hand" />
+                                <Button Content="+"
+                                        Command="{Binding ExpandedDashboard.IncrementCounterCommand}"
+                                        Style="{x:Null}"
+                                        Foreground="#9CA3AF"
+                                        FontSize="11"
+                                        Cursor="Hand" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </Grid>
+
+        <!-- ================= PAGE 2 ================= -->
+        <Grid Grid.Row="0">
+            <Grid.Style>
+                <Style TargetType="Grid">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding ExpandedDashboard.IsPage2}" Value="True">
+                            <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
+
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- ROW 1 -->
+            <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
+                <!-- Focus Timer Card -->
+                <Border Width="145" Height="100"
+                        Background="#191B1A"
+                        BorderBrush="#21FFFFFF"
+                        BorderThickness="1"
+                        CornerRadius="16"
+                        Margin="0,0,8,0"
+                        Padding="10,8">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <StackPanel Grid.Row="0" Orientation="Horizontal">
+                            <TextBlock Text="⌛ Timer" FontSize="11" Foreground="#9CA3AF" />
+                        </StackPanel>
+                        <!-- Circular Timer -->
+                        <Border Grid.Row="1" Width="52" Height="52"
+                                CornerRadius="26"
+                                BorderBrush="#BEF264"
+                                BorderThickness="2"
+                                VerticalAlignment="Center"
+                                HorizontalAlignment="Center">
+                            <TextBlock Text="{Binding ExpandedDashboard.TimerDisplay}"
+                                       FontSize="11.5"
+                                       FontWeight="Bold"
+                                       Foreground="#F3F4F6"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center" />
+                        </Border>
+                        <!-- Controls: - Play + -->
+                        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,4,0,0">
+                            <Button Content="−"
+                                    Command="{Binding ExpandedDashboard.SubtractTimerMinuteCommand}"
+                                    Style="{x:Null}" Foreground="#9CA3AF" FontSize="11" Margin="0,0,12,0" Cursor="Hand" />
+                            <Button Command="{Binding ExpandedDashboard.ToggleTimerCommand}"
+                                    Style="{x:Null}" Cursor="Hand" Margin="0,0,12,0">
+                                <TextBlock Text="{Binding ExpandedDashboard.IsTimerRunning, ConverterParameter='⏸;▶'}" FontSize="11" Foreground="#BEF264">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Text" Value="▶" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding ExpandedDashboard.IsTimerRunning}" Value="True">
+                                                    <Setter Property="Text" Value="⏸" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Button>
+                            <Button Content="+"
+                                    Command="{Binding ExpandedDashboard.AddTimerMinuteCommand}"
+                                    Style="{x:Null}" Foreground="#9CA3AF" FontSize="11" Cursor="Hand" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Media Player Card -->
+                <Border Width="190" Height="100"
+                        Background="#20231D"
+                        BorderBrush="#2E3426"
+                        BorderThickness="1"
+                        CornerRadius="16"
+                        Margin="0,0,8,0"
+                        Padding="10,8">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Top: Music Art & Scrubber -->
+                        <Grid Grid.Row="0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Width="30" Height="30" CornerRadius="8" Background="#33FFFFFF" Margin="0,0,8,0">
+                                <Grid>
+                                    <TextBlock Text="🎵" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    <Image Source="{Binding Media.AlbumArt}" Stretch="UniformToFill">
+                                        <Image.Clip>
+                                            <RectangleGeometry RadiusX="8" RadiusY="8" Rect="0,0,30,30" />
+                                        </Image.Clip>
+                                    </Image>
+                                </Grid>
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="16:46 / 43:20" FontSize="9.5" Foreground="#9CA3AF" Margin="0,0,0,2" />
+                                <ProgressBar Value="{Binding Media.ProgressPercentage, Mode=OneWay}" Height="3" Background="#33FFFFFF" Foreground="#A3E635" BorderThickness="0" />
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Middle: Track Info -->
+                        <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="0,4,0,0">
+                            <TextBlock Text="{Binding Media.Title}" FontSize="12" FontWeight="SemiBold" Foreground="#F3F4F6" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding Media.Artist}" FontSize="10" Foreground="#A3E635" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+
+                        <!-- Bottom: Playback Controls -->
+                        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,4,0,0">
+                            <Button Command="{Binding Media.PreviousCommand}" Style="{x:Null}" Cursor="Hand" Margin="0,0,14,0">
+                                <TextBlock Text="⏮" FontSize="11" Foreground="#CBD5E1" />
+                            </Button>
+                            <Button Command="{Binding Media.PlayPauseCommand}" Style="{x:Null}" Cursor="Hand" Margin="0,0,14,0">
+                                <TextBlock Text="{Binding Media.IsPlaying, ConverterParameter='⏸;▶'}" FontSize="12" Foreground="#F3F4F6">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Text" Value="▶" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Media.IsPlaying}" Value="True">
+                                                    <Setter Property="Text" Value="⏸" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Button>
+                            <Button Command="{Binding Media.NextCommand}" Style="{x:Null}" Cursor="Hand">
+                                <TextBlock Text="⏭" FontSize="11" Foreground="#CBD5E1" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Clipboard Manager Card -->
+                <Border Width="145" Height="100"
+                        Background="#191B1A"
+                        BorderBrush="#21FFFFFF"
+                        BorderThickness="1"
+                        CornerRadius="16"
+                        Margin="0,0,8,0"
+                        Padding="10,8">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <StackPanel Grid.Row="0" Orientation="Horizontal">
+                            <TextBlock Text="📋 Clipboard" FontSize="11" Foreground="#9CA3AF" />
+                        </StackPanel>
+                        <TextBlock Grid.Row="1"
+                                   Text="{Binding ExpandedDashboard.ClipboardPreview}"
+                                   FontSize="11"
+                                   Foreground="#6B7280"
+                                   VerticalAlignment="Center"
+                                   TextWrapping="Wrap" />
+                    </Grid>
+                </Border>
+
+                <!-- Right Small Tiles (Col 1) -->
+                <StackPanel Orientation="Vertical" Margin="0,0,8,0">
+                    <!-- Font / OCR Tool -->
+                    <Border Width="62" Height="46" Background="#191B1A" BorderBrush="#21FFFFFF" BorderThickness="1" CornerRadius="12" Margin="0,0,0,8">
+                        <Grid>
+                            <Ellipse Width="5" Height="5" Fill="#86EFAC" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,5,5,0" />
+                            <TextBlock Text="Aa" FontSize="14" FontWeight="SemiBold" Foreground="#CBD5E1" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+                    <!-- Window Snip Tool -->
+                    <Button Command="{Binding ExpandedDashboard.LaunchSnippingToolCommand}" Style="{x:Null}" Cursor="Hand">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border Width="62" Height="46" Background="#191B1A" BorderBrush="#21FFFFFF" BorderThickness="1" CornerRadius="12">
+                                    <TextBlock Text="⛶" FontSize="16" Foreground="#CBD5E1" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                </StackPanel>
+
+                <!-- Right Small Tiles (Col 2) -->
+                <StackPanel Orientation="Vertical">
+                    <!-- Device Link Tile -->
+                    <Border Width="62" Height="46" Background="#191B1A" BorderBrush="#21FFFFFF" BorderThickness="1" CornerRadius="12" Margin="0,0,0,8">
+                        <Grid>
+                            <Ellipse Width="5" Height="5" Fill="#86EFAC" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,5,5,0" />
+                            <TextBlock Text="📱" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+                    <!-- Gallery Frame Tile -->
+                    <Border Width="62" Height="46" Background="#191B1A" BorderBrush="#21FFFFFF" BorderThickness="1" CornerRadius="12">
+                        <TextBlock Text="🖼" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                </StackPanel>
             </StackPanel>
 
-            <!-- Quick Action Buttons -->
-            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
-                <!-- Mic Mute Toggle -->
-                <Button Style="{StaticResource MiniCircleButtonStyle}"
-                        Command="{Binding ExpandedDashboard.ToggleMicMuteCommand}"
-                        ToolTip="Toggle Microphone Mute"
-                        Margin="0,0,6,0">
-                    <TextBlock Text="🎙" FontSize="11" />
+            <!-- ROW 2 -->
+            <StackPanel Grid.Row="1" Orientation="Horizontal">
+                <!-- Coffee Keep-Awake Card -->
+                <Border Width="145" Height="78"
+                        Background="#191B1A"
+                        BorderBrush="#21FFFFFF"
+                        BorderThickness="1"
+                        CornerRadius="16"
+                        Margin="0,0,8,0"
+                        Padding="12,10">
+                    <Grid VerticalAlignment="Center">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="☕" FontSize="13" Margin="0,0,4,0" />
+                                <TextBlock Text="Coffee" FontSize="11.5" FontWeight="SemiBold" Foreground="#F3F4F6" />
+                            </StackPanel>
+                            <TextBlock Text="Always" FontSize="10" Foreground="#9CA3AF" Margin="18,1,0,0" />
+                        </StackPanel>
+                        <!-- Toggle Switch -->
+                        <Button Grid.Column="1"
+                                Command="{Binding ExpandedDashboard.ToggleCoffeeCommand}"
+                                Style="{x:Null}" Cursor="Hand">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border Width="38" Height="22" CornerRadius="11">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Background" Value="#374151" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding ExpandedDashboard.IsCoffeeActive}" Value="True">
+                                                        <Setter Property="Background" Value="#A3E635" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <!-- Switch Knob -->
+                                        <Ellipse Width="18" Height="18" Fill="#FFFFFF" Margin="2">
+                                            <Ellipse.Style>
+                                                <Style TargetType="Ellipse">
+                                                    <Setter Property="HorizontalAlignment" Value="Left" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding ExpandedDashboard.IsCoffeeActive}" Value="True">
+                                                            <Setter Property="HorizontalAlignment" Value="Right" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Ellipse.Style>
+                                        </Ellipse>
+                                    </Border>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                    </Grid>
+                </Border>
+
+                <!-- Quick Notes Card -->
+                <Button Command="{Binding ExpandedDashboard.LaunchNotepadCommand}" Style="{x:Null}" Cursor="Hand">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border Width="190" Height="78"
+                                    Background="#191B1A"
+                                    BorderBrush="#21FFFFFF"
+                                    BorderThickness="1"
+                                    CornerRadius="16"
+                                    Margin="0,0,8,0"
+                                    Padding="12,10">
+                                <StackPanel VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="📝 Notes" FontSize="11.5" FontWeight="SemiBold" Foreground="#F3F4F6" />
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding ExpandedDashboard.NotesText}" FontSize="11" Foreground="#6B7280" Margin="0,3,0,0" />
+                                </StackPanel>
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
                 </Button>
-                <!-- Open Settings -->
-                <Button Style="{StaticResource MiniCircleButtonStyle}"
-                        Command="{Binding ExpandedDashboard.OpenSettingsCommand}"
-                        ToolTip="Open AstriaXFloat Settings"
-                        Margin="0,0,6,0">
-                    <TextBlock Text="⚙" FontSize="11" />
+
+                <!-- Eyedropper Color Tool -->
+                <Border Width="62" Height="78" Background="#191B1A" BorderBrush="#21FFFFFF" BorderThickness="1" CornerRadius="16" Margin="0,0,8,0">
+                    <Grid>
+                        <Ellipse Width="5" Height="5" Fill="#86EFAC" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,6,6,0" />
+                        <TextBlock Text="💉" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Grid>
+                </Border>
+
+                <!-- Region Crop Tool -->
+                <Button Command="{Binding ExpandedDashboard.LaunchSnippingToolCommand}" Style="{x:Null}" Cursor="Hand">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border Width="62" Height="78" Background="#191B1A" BorderBrush="#21FFFFFF" BorderThickness="1" CornerRadius="16" Margin="0,0,8,0">
+                                <TextBlock Text="✂" FontSize="16" Foreground="#CBD5E1" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
                 </Button>
-                <!-- Collapse to Pill -->
-                <Button Style="{StaticResource MiniCircleButtonStyle}"
-                        Command="{Binding ExpandedDashboard.CollapseCommand}"
-                        ToolTip="Collapse to Pill">
-                    <TextBlock Text="▲" FontSize="9" />
+
+                <!-- Squiggle Sketch Tool -->
+                <Border Width="62" Height="78" Background="#191B1A" BorderBrush="#21FFFFFF" BorderThickness="1" CornerRadius="16" Margin="0,0,8,0">
+                    <Grid>
+                        <Ellipse Width="5" Height="5" Fill="#86EFAC" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,6,6,0" />
+                        <TextBlock Text="〰" FontSize="18" Foreground="#CBD5E1" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Grid>
+                </Border>
+
+                <!-- Settings Gear Tool -->
+                <Button Command="{Binding ExpandedDashboard.OpenSettingsCommand}" Style="{x:Null}" Cursor="Hand">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border Width="62" Height="78" Background="#191B1A" BorderBrush="#21FFFFFF" BorderThickness="1" CornerRadius="16">
+                                <TextBlock Text="⚙" FontSize="18" Foreground="#CBD5E1" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
                 </Button>
             </StackPanel>
         </Grid>
 
-        <!-- MIDDLE BAR: Media Controller -->
-        <Border Grid.Row="1"
-                Background="#14FFFFFF"
-                BorderBrush="#1AFFFFFF"
-                BorderThickness="1"
-                CornerRadius="12"
-                Padding="10,8"
-                Margin="0,0,0,10">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-
-                <!-- Album Thumbnail -->
-                <Border Grid.Column="0"
-                        Width="42"
-                        Height="42"
-                        CornerRadius="8"
-                        Background="#26FFFFFF"
-                        Margin="0,0,12,0"
-                        VerticalAlignment="Center">
-                    <Grid>
-                        <TextBlock Text="🎵" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        <Image Source="{Binding Media.AlbumArt}" Stretch="UniformToFill">
-                            <Image.Clip>
-                                <RectangleGeometry RadiusX="8" RadiusY="8" Rect="0,0,42,42" />
-                            </Image.Clip>
-                        </Image>
-                    </Grid>
-                </Border>
-
-                <!-- Track info & progress -->
-                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
-                    <TextBlock Text="{Binding Media.Title}"
-                               FontFamily="Segoe UI Variable Text, Segoe UI, sans-serif"
-                               FontWeight="SemiBold"
-                               FontSize="12.5"
-                               Foreground="#F9FAFB"
-                               TextTrimming="CharacterEllipsis" />
-                    <TextBlock Text="{Binding Media.Artist}"
-                               FontFamily="Segoe UI Variable Text, Segoe UI, sans-serif"
-                               FontSize="11"
-                               Foreground="#9CA3AF"
-                               TextTrimming="CharacterEllipsis"
-                               Margin="0,1,0,4" />
-                    <!-- Progress Bar -->
-                    <ProgressBar Value="{Binding Media.ProgressPercentage, Mode=OneWay}"
-                                 Height="3"
-                                 Background="#33FFFFFF"
-                                 Foreground="#3B82F6"
-                                 BorderThickness="0" />
-                </StackPanel>
-
-                <!-- Media Controls: Prev, Play/Pause, Next -->
-                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button Style="{StaticResource MiniCircleButtonStyle}"
-                            Command="{Binding Media.PreviousCommand}"
-                            Margin="0,0,6,0">
-                        <TextBlock Text="⏮" FontSize="10" />
-                    </Button>
-                    <Button Style="{StaticResource MiniCircleButtonStyle}"
-                            Command="{Binding Media.PlayPauseCommand}"
-                            Width="30" Height="30"
-                            Margin="0,0,6,0">
-                        <TextBlock Text="{Binding Media.IsPlaying, ConverterParameter='⏸;▶'}" FontSize="12">
-                            <TextBlock.Style>
-                                <Style TargetType="TextBlock">
-                                    <Setter Property="Text" Value="▶" />
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding Media.IsPlaying}" Value="True">
-                                            <Setter Property="Text" Value="⏸" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </TextBlock.Style>
-                        </TextBlock>
-                    </Button>
-                    <Button Style="{StaticResource MiniCircleButtonStyle}"
-                            Command="{Binding Media.NextCommand}">
-                        <TextBlock Text="⏭" FontSize="10" />
-                    </Button>
-                </StackPanel>
-            </Grid>
-        </Border>
-
-        <!-- BOTTOM BAR: System Sensors Gauges (CPU, RAM, Battery) -->
-        <Grid Grid.Row="2">
+        <!-- ================= BOTTOM FOOTER BAR ================= -->
+        <Grid Grid.Row="1" Margin="2,6,2,0">
             <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
-            <!-- CPU Sensor -->
-            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                <TextBlock Text="⚡ CPU"
-                           FontFamily="Segoe UI Variable Text, Segoe UI, sans-serif"
-                           FontSize="10.5"
-                           Foreground="#9CA3AF"
-                           Margin="0,0,6,0" />
-                <TextBlock Text="{Binding ExpandedDashboard.CpuUsage, StringFormat='{}{0}%'}"
-                           FontFamily="Segoe UI Variable Text, Segoe UI, sans-serif"
-                           FontWeight="SemiBold"
-                           FontSize="11"
-                           Foreground="#10B981" />
-            </StackPanel>
+            <!-- Bottom Left: Edit Pencil Icon -->
+            <Button Grid.Column="0"
+                    Command="{Binding ExpandedDashboard.OpenSettingsCommand}"
+                    Style="{x:Null}" Cursor="Hand" ToolTip="Customize Dashboard">
+                <TextBlock Text="✏" FontSize="11" Foreground="#4B5563" />
+            </Button>
 
-            <!-- RAM Sensor -->
-            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
-                <TextBlock Text="💾 RAM"
-                           FontFamily="Segoe UI Variable Text, Segoe UI, sans-serif"
-                           FontSize="10.5"
-                           Foreground="#9CA3AF"
-                           Margin="0,0,6,0" />
-                <TextBlock Text="{Binding ExpandedDashboard.RamUsageGb, StringFormat='{}{0} GB'}"
-                           FontFamily="Segoe UI Variable Text, Segoe UI, sans-serif"
-                           FontWeight="SemiBold"
-                           FontSize="11"
-                           Foreground="#60A5FA" />
-            </StackPanel>
+            <!-- Bottom Center Subtitle (on Page 2) -->
+            <TextBlock Grid.Column="1"
+                       Text="Media • title, art and controls for what is playing"
+                       FontSize="10"
+                       Foreground="#6B7280"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding ExpandedDashboard.IsPage2}" Value="True">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
 
-            <!-- Battery Sensor -->
-            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right">
-                <TextBlock Text="🔋 Bat"
-                           FontFamily="Segoe UI Variable Text, Segoe UI, sans-serif"
-                           FontSize="10.5"
-                           Foreground="#9CA3AF"
-                           Margin="0,0,6,0" />
-                <TextBlock Text="{Binding ExpandedDashboard.BatteryPercent, StringFormat='{}{0}%'}"
-                           FontFamily="Segoe UI Variable Text, Segoe UI, sans-serif"
-                           FontWeight="SemiBold"
-                           FontSize="11"
-                           Foreground="#FBBF24" />
+            <!-- Bottom Right: Pagination Indicator Dots -->
+            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                <!-- Page 1 Dot -->
+                <Button Command="{Binding ExpandedDashboard.SetPageCommand}" CommandParameter="0" Style="{x:Null}" Cursor="Hand" Margin="0,0,4,0">
+                    <Ellipse Width="6" Height="6">
+                        <Ellipse.Style>
+                            <Style TargetType="Ellipse">
+                                <Setter Property="Fill" Value="#4B5563" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ExpandedDashboard.IsPage1}" Value="True">
+                                        <Setter Property="Fill" Value="#E2E8F0" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Ellipse.Style>
+                    </Ellipse>
+                </Button>
+
+                <!-- Page 2 Dot -->
+                <Button Command="{Binding ExpandedDashboard.SetPageCommand}" CommandParameter="1" Style="{x:Null}" Cursor="Hand">
+                    <Ellipse Width="6" Height="6">
+                        <Ellipse.Style>
+                            <Style TargetType="Ellipse">
+                                <Setter Property="Fill" Value="#4B5563" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ExpandedDashboard.IsPage2}" Value="True">
+                                        <Setter Property="Fill" Value="#E2E8F0" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Ellipse.Style>
+                    </Ellipse>
+                </Button>
             </StackPanel>
         </Grid>
     </Grid>
