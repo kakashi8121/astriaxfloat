@@ -44,6 +44,7 @@ public sealed class SettingsViewModel : ViewModelBase
     private double _idleWidth = 160.0;
     private double _expandedWidth = 460.0;
     private double _autoCollapseSeconds = 4.0;
+    private bool _alwaysOnTop = true;
 
     // Media
     private bool _mediaEnabled = true;
@@ -233,142 +234,56 @@ public sealed class SettingsViewModel : ViewModelBase
     };
 
     // Behavior Properties
-    public double VerticalOffset
+    public double VerticalOffset { get => _verticalOffset; set => SetProperty(ref _verticalOffset, value); }
+    public double HorizontalOffset { get => _horizontalOffset; set => SetProperty(ref _horizontalOffset, value); }
+    public double IdleWidth { get => _idleWidth; set => SetProperty(ref _idleWidth, value); }
+    public double ExpandedWidth { get => _expandedWidth; set => SetProperty(ref _expandedWidth, value); }
+    public double AutoCollapseSeconds { get => _autoCollapseSeconds; set => SetProperty(ref _autoCollapseSeconds, value); }
+
+    public bool AlwaysOnTop
     {
-        get => _verticalOffset;
-        set => SetProperty(ref _verticalOffset, value);
+        get => _alwaysOnTop;
+        set
+        {
+            if (SetProperty(ref _alwaysOnTop, value))
+            {
+                OnPropertyChanged(nameof(DisplayModeBadgeText));
+                OnPropertyChanged(nameof(IsAlwaysOnTopMode));
+                OnPropertyChanged(nameof(IsDisplayOnlyMode));
+            }
+        }
     }
 
-    public double HorizontalOffset
-    {
-        get => _horizontalOffset;
-        set => SetProperty(ref _horizontalOffset, value);
-    }
-
-    public double IdleWidth
-    {
-        get => _idleWidth;
-        set => SetProperty(ref _idleWidth, value);
-    }
-
-    public double ExpandedWidth
-    {
-        get => _expandedWidth;
-        set => SetProperty(ref _expandedWidth, value);
-    }
-
-    public double AutoCollapseSeconds
-    {
-        get => _autoCollapseSeconds;
-        set => SetProperty(ref _autoCollapseSeconds, value);
-    }
+    public string DisplayModeBadgeText => _alwaysOnTop ? "ALWAYS ON TOP" : "DISPLAY ONLY (DESKTOP)";
+    public bool IsAlwaysOnTopMode => _alwaysOnTop;
+    public bool IsDisplayOnlyMode => !_alwaysOnTop;
 
     // Media Properties
-    public bool MediaEnabled
-    {
-        get => _mediaEnabled;
-        set => SetProperty(ref _mediaEnabled, value);
-    }
-
-    public bool AutoPeekOnTrackChange
-    {
-        get => _autoPeekOnTrackChange;
-        set => SetProperty(ref _autoPeekOnTrackChange, value);
-    }
-
-    public bool ShowVisualizer
-    {
-        get => _showVisualizer;
-        set => SetProperty(ref _showVisualizer, value);
-    }
-
-    public bool ShowScrubber
-    {
-        get => _showScrubber;
-        set => SetProperty(ref _showScrubber, value);
-    }
+    public bool MediaEnabled { get => _mediaEnabled; set => SetProperty(ref _mediaEnabled, value); }
+    public bool AutoPeekOnTrackChange { get => _autoPeekOnTrackChange; set => SetProperty(ref _autoPeekOnTrackChange, value); }
+    public bool ShowVisualizer { get => _showVisualizer; set => SetProperty(ref _showVisualizer, value); }
+    public bool ShowScrubber { get => _showScrubber; set => SetProperty(ref _showScrubber, value); }
 
     // Notifications Properties
-    public bool NotificationsEnabled
-    {
-        get => _notificationsEnabled;
-        set => SetProperty(ref _notificationsEnabled, value);
-    }
-
-    public bool PrivacyMode
-    {
-        get => _privacyMode;
-        set => SetProperty(ref _privacyMode, value);
-    }
-
-    public double NotificationDurationSeconds
-    {
-        get => _notificationDurationSeconds;
-        set => SetProperty(ref _notificationDurationSeconds, value);
-    }
+    public bool NotificationsEnabled { get => _notificationsEnabled; set => SetProperty(ref _notificationsEnabled, value); }
+    public bool PrivacyMode { get => _privacyMode; set => SetProperty(ref _privacyMode, value); }
+    public double NotificationDurationSeconds { get => _notificationDurationSeconds; set => SetProperty(ref _notificationDurationSeconds, value); }
 
     // System HUD Properties
-    public bool ShowVolume
-    {
-        get => _showVolume;
-        set => SetProperty(ref _showVolume, value);
-    }
-
-    public bool ShowBrightness
-    {
-        get => _showBrightness;
-        set => SetProperty(ref _showBrightness, value);
-    }
-
-    public bool ShowBattery
-    {
-        get => _showBattery;
-        set => SetProperty(ref _showBattery, value);
-    }
-
-    public bool ShowMicrophoneMute
-    {
-        get => _showMicrophoneMute;
-        set => SetProperty(ref _showMicrophoneMute, value);
-    }
-
-    public bool ShowCapsLock
-    {
-        get => _showCapsLock;
-        set => SetProperty(ref _showCapsLock, value);
-    }
-
-    public double HudDurationSeconds
-    {
-        get => _hudDurationSeconds;
-        set => SetProperty(ref _hudDurationSeconds, value);
-    }
+    public bool ShowVolume { get => _showVolume; set => SetProperty(ref _showVolume, value); }
+    public bool ShowBrightness { get => _showBrightness; set => SetProperty(ref _showBrightness, value); }
+    public bool ShowBattery { get => _showBattery; set => SetProperty(ref _showBattery, value); }
+    public bool ShowMicrophoneMute { get => _showMicrophoneMute; set => SetProperty(ref _showMicrophoneMute, value); }
+    public bool ShowCapsLock { get => _showCapsLock; set => SetProperty(ref _showCapsLock, value); }
+    public double HudDurationSeconds { get => _hudDurationSeconds; set => SetProperty(ref _hudDurationSeconds, value); }
 
     // Gaming Properties
-    public bool AutoDetectFullscreen
-    {
-        get => _autoDetectFullscreen;
-        set => SetProperty(ref _autoDetectFullscreen, value);
-    }
+    public bool AutoDetectFullscreen { get => _autoDetectFullscreen; set => SetProperty(ref _autoDetectFullscreen, value); }
 
     // Performance Properties
-    public bool PerformanceMode
-    {
-        get => _performanceMode;
-        set => SetProperty(ref _performanceMode, value);
-    }
-
-    public bool DisableAnimations
-    {
-        get => _disableAnimations;
-        set => SetProperty(ref _disableAnimations, value);
-    }
-
-    public bool DisableBlur
-    {
-        get => _disableBlur;
-        set => SetProperty(ref _disableBlur, value);
-    }
+    public bool PerformanceMode { get => _performanceMode; set => SetProperty(ref _performanceMode, value); }
+    public bool DisableAnimations { get => _disableAnimations; set => SetProperty(ref _disableAnimations, value); }
+    public bool DisableBlur { get => _disableBlur; set => SetProperty(ref _disableBlur, value); }
 
     public ProfileType ActiveProfile
     {
@@ -547,6 +462,7 @@ public sealed class SettingsViewModel : ViewModelBase
         _idleWidth = s.Behavior.IdleWidth;
         _expandedWidth = s.Behavior.ExpandedWidth;
         _autoCollapseSeconds = s.Behavior.AutoCollapseSeconds;
+        _alwaysOnTop = s.Behavior.AlwaysOnTop;
 
         // Media
         _mediaEnabled = s.Media.Enabled;
@@ -685,7 +601,8 @@ public sealed class SettingsViewModel : ViewModelBase
                 HorizontalOffset = _horizontalOffset,
                 IdleWidth = _idleWidth,
                 ExpandedWidth = _expandedWidth,
-                AutoCollapseSeconds = _autoCollapseSeconds
+                AutoCollapseSeconds = _autoCollapseSeconds,
+                AlwaysOnTop = _alwaysOnTop
             },
             Media = current.Media with
             {

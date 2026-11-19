@@ -54,6 +54,7 @@ public sealed record BehaviorSettings
     public double ExpandedHeight { get; init; } = 180.0;
     public double AutoCollapseSeconds { get; init; } = 4.0;
     public AnimationSpeed Speed { get; init; } = AnimationSpeed.Balanced;
+    public bool AlwaysOnTop { get; init; } = true; // When true, stays above all windows; when false, stays on desktop display behind open apps
 }
 
 public sealed record MediaSettings

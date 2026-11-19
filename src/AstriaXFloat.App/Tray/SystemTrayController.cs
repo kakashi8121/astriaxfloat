@@ -165,6 +165,24 @@ public sealed class SystemTrayController : IDisposable
         var settingsItem = new MenuItem { Header = "⚙ Settings" };
         settingsItem.Click += (_, _) => _openSettingsAction();
 
+        bool isTopmost = _configService.CurrentSettings.Behavior.AlwaysOnTop;
+        var zOrderItem = new MenuItem
+        {
+            Header = isTopmost ? "📌 Always on Top [✓]" : "🖥 Display Only (Desktop) [✓]",
+            ToolTip = isTopmost
+                ? "Click to switch to Display Only (stays on desktop behind open apps)"
+                : "Click to switch to Always on Top (floats above all apps)"
+        };
+        zOrderItem.Click += (_, _) =>
+        {
+            var current = _configService.CurrentSettings;
+            var updated = current with
+            {
+                Behavior = current.Behavior with { AlwaysOnTop = !isTopmost }
+            };
+            _ = _configService.SaveSettingsAsync(updated);
+        };
+
         var profileMenu = new MenuItem { Header = "🎯 Profile" };
         AddProfileSubItem(profileMenu, "Minimal", ProfileType.Minimal);
         AddProfileSubItem(profileMenu, "Gaming", ProfileType.Gaming);
@@ -193,6 +211,7 @@ public sealed class SystemTrayController : IDisposable
         menu.Items.Add(new Separator());
         menu.Items.Add(toggleItem);
         menu.Items.Add(settingsItem);
+        menu.Items.Add(zOrderItem);
         menu.Items.Add(profileMenu);
         menu.Items.Add(perfItem);
         menu.Items.Add(new Separator());

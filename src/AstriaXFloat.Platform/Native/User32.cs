@@ -25,6 +25,8 @@ public static class User32
     public const uint SWP_FRAMECHANGED = 0x0020;
     public const uint SWP_SHOWWINDOW = 0x0040;
 
+    public static readonly nint HWND_TOP = new(0);
+    public static readonly nint HWND_BOTTOM = new(1);
     public static readonly nint HWND_TOPMOST = new(-1);
     public static readonly nint HWND_NOTOPMOST = new(-2);
 

@@ -90,14 +90,34 @@ public partial class IslandWindow : Window
         int exStyle = (int)User32.GetWindowLongPtr(_hwnd, User32.GWL_EXSTYLE);
         exStyle |= User32.WS_EX_TOOLWINDOW;   // Avoid showing in Alt+Tab
         exStyle |= User32.WS_EX_NOACTIVATE;   // Never steal focus
-        exStyle |= User32.WS_EX_TOPMOST;      // Stay above normal windows
         exStyle |= User32.WS_EX_LAYERED;      // Enable alpha composition
+        User32.SetWindowLongPtr(_hwnd, User32.GWL_EXSTYLE, (nint)exStyle);
+
+        UpdateZOrder(_configService.CurrentSettings.Behavior.AlwaysOnTop, force: true);
+    }
+
+    public void UpdateZOrder(bool alwaysOnTop, bool force = false)
+    {
+        if (_hwnd == nint.Zero) return;
+        if (!force && Topmost == alwaysOnTop) return; // Skip Win32 recalculation if already in desired z-order
+
+        Topmost = alwaysOnTop;
+
+        int exStyle = (int)User32.GetWindowLongPtr(_hwnd, User32.GWL_EXSTYLE);
+        if (alwaysOnTop)
+        {
+            exStyle |= User32.WS_EX_TOPMOST;
+        }
+        else
+        {
+            exStyle &= ~User32.WS_EX_TOPMOST;
+        }
 
         User32.SetWindowLongPtr(_hwnd, User32.GWL_EXSTYLE, (nint)exStyle);
 
-        // Keep topmost
-        User32.SetWindowPos(_hwnd, User32.HWND_TOPMOST, 0, 0, 0, 0,
-            User32.SWP_NOMOVE | User32.SWP_NOSIZE | User32.SWP_NOACTIVATE | User32.SWP_SHOWWINDOW);
+        var insertAfter = alwaysOnTop ? User32.HWND_TOPMOST : User32.HWND_NOTOPMOST;
+        User32.SetWindowPos(_hwnd, insertAfter, 0, 0, 0, 0,
+            User32.SWP_NOMOVE | User32.SWP_NOSIZE | User32.SWP_NOACTIVATE | User32.SWP_FRAMECHANGED | User32.SWP_SHOWWINDOW);
     }
 
     public void ApplyBackdrop(AppearanceSettings? customAppearance = null)
@@ -108,7 +128,11 @@ public partial class IslandWindow : Window
         DwmBackdropHelper.ApplyBackdrop(_hwnd, appearance.Backdrop, isDark);
     }
 
-    private void OnConfigSettingsChanged(object? sender, AppSettings s) => Dispatcher.InvokeAsync(() => OnSettingsUpdated(s.Appearance));
+    private void OnConfigSettingsChanged(object? sender, AppSettings s) => Dispatcher.InvokeAsync(() =>
+    {
+        UpdateZOrder(s.Behavior.AlwaysOnTop);
+        OnSettingsUpdated(s.Appearance);
+    });
     private void OnThemeAppearanceChanged(AppearanceSettings appearance) => Dispatcher.InvokeAsync(() => OnSettingsUpdated(appearance));
 
     private void OnSettingsUpdated(AppearanceSettings appearance)
@@ -284,6 +308,24 @@ public partial class IslandWindow : Window
         var openSettingsItem = new MenuItem { Header = "⚙ Settings" };
         openSettingsItem.Click += (_, _) => _openSettingsAction();
 
+        bool isTopmost = _configService.CurrentSettings.Behavior.AlwaysOnTop;
+        var zOrderItem = new MenuItem
+        {
+            Header = isTopmost ? "📌 Always on Top [✓]" : "🖥 Display Only (Desktop) [✓]",
+            ToolTip = isTopmost
+                ? "Click to switch to Display Only (stays on desktop behind open apps)"
+                : "Click to switch to Always on Top (floats above all apps)"
+        };
+        zOrderItem.Click += (_, _) =>
+        {
+            var current = _configService.CurrentSettings;
+            var updated = current with
+            {
+                Behavior = current.Behavior with { AlwaysOnTop = !isTopmost }
+            };
+            _ = _configService.SaveSettingsAsync(updated);
+        };
+
         var profileMenu = new MenuItem { Header = "🎯 Profiles" };
         AddProfileMenuItem(profileMenu, "Minimal", ProfileType.Minimal);
         AddProfileMenuItem(profileMenu, "Gaming", ProfileType.Gaming);
@@ -301,6 +343,7 @@ public partial class IslandWindow : Window
         exitItem.Click += (_, _) => _exitAction();
 
         menu.Items.Add(openSettingsItem);
+        menu.Items.Add(zOrderItem);
         menu.Items.Add(profileMenu);
         menu.Items.Add(new Separator());
         menu.Items.Add(pauseItem);
@@ -330,6 +373,7 @@ public partial class IslandWindow : Window
         _trayController?.Dispose();
         _hotkeyService.UnregisterHotkeys(_hwnd);
         _hwndSource?.RemoveHook(WndProc);
+        _hwnd = nint.Zero;
         base.OnClosed(e);
     }
 }
