@@ -8,6 +8,13 @@ public partial class AnalogClockControl : UserControl
     {
         InitializeComponent();
         Loaded += (_, _) => UpdateTime();
+        IsVisibleChanged += (_, e) =>
+        {
+            if (e.NewValue is true)
+            {
+                UpdateTime();
+            }
+        };
     }
 
     public void UpdateTime()

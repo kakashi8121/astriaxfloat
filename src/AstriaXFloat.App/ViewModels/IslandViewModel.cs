@@ -255,7 +255,7 @@ public sealed class IslandViewModel : ViewModelBase
             IslandState.SystemHud => (240.0, 44.0, 22.0),
             IslandState.Notification => (380.0, 64.0, 20.0),
             // Multi-widget board matching photos
-            IslandState.Expanded => (710.0, 250.0, 22.0),
+            IslandState.Expanded => (710.0, 250.0, 24.0),
             IslandState.Hidden => (0.0, 0.0, 0.0),
             _ => (behavior.IdleWidth, behavior.IdleHeight, behavior.IdleHeight / 2.0)
         };

@@ -19,24 +19,16 @@
                 Width="160"
                 Height="32"
                 CornerRadius="16"
-                Background="{StaticResource GlassCardGradient}"
-                BorderBrush="{StaticResource PillBorderGradient}"
+                Background="{StaticResource IslandBackgroundBrush}"
+                BorderBrush="{StaticResource IslandOuterBorderGradient}"
                 BorderThickness="1"
                 VerticalAlignment="Top"
                 HorizontalAlignment="Center"
                 Cursor="Hand"
+                Effect="{StaticResource IslandShadowEffect}"
                 MouseEnter="IslandBorder_MouseEnter"
                 MouseLeave="IslandBorder_MouseLeave"
                 MouseLeftButtonDown="IslandBorder_MouseLeftButtonDown">
-
-            <!-- Deep Glow & Soft Shadow -->
-            <Border.Effect>
-                <DropShadowEffect BlurRadius="20"
-                                  Color="#000000"
-                                  Opacity="0.45"
-                                  Direction="270"
-                                  ShadowDepth="4" />
-            </Border.Effect>
 
             <!-- State Content Presenters -->
             <Grid ClipToBounds="True">

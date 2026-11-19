@@ -100,7 +100,7 @@ public sealed class ExpandedDashboardViewModel : ViewModelBase
             {
                 1 => "Media · title, art and controls for what is playing",
                 2 => "Plugins · browse, launch, and customize all 45 tools",
-                _ => "System & Workspace · quick controls, counters and calendar"
+                _ => string.Empty
             };
         }
     }

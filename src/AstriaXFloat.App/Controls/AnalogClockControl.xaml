@@ -3,72 +3,72 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              Width="100" Height="100">
     <Grid>
-        <!-- Clock Face Rim -->
-        <Ellipse Stroke="#26FFFFFF" StrokeThickness="1.2" />
+        <!-- Clock Face Dial Background -->
+        <Ellipse Width="100" Height="100" Fill="#141512" Stroke="#21FFFFFF" StrokeThickness="1" />
 
-        <!-- 12 Hour Ticks -->
-        <Line X1="50" Y1="6" X2="50" Y2="12" Stroke="#80FFFFFF" StrokeThickness="1.5" />
-        <Line X1="50" Y1="88" X2="50" Y2="94" Stroke="#80FFFFFF" StrokeThickness="1.5" />
-        <Line X1="6" Y1="50" X2="12" Y2="50" Stroke="#80FFFFFF" StrokeThickness="1.5" />
-        <Line X1="88" Y1="50" X2="94" Y2="50" Stroke="#80FFFFFF" StrokeThickness="1.5" />
+        <!-- 12 Major Hour Ticks (12, 3, 6, 9) -->
+        <Line X1="50" Y1="7" X2="50" Y2="14" Stroke="#B5BBAA" StrokeThickness="1.5" />
+        <Line X1="50" Y1="86" X2="50" Y2="93" Stroke="#B5BBAA" StrokeThickness="1.5" />
+        <Line X1="7" Y1="50" X2="14" Y2="50" Stroke="#B5BBAA" StrokeThickness="1.5" />
+        <Line X1="86" Y1="50" X2="93" Y2="50" Stroke="#B5BBAA" StrokeThickness="1.5" />
 
         <!-- 8 Minor Hour Ticks -->
-        <Line X1="50" Y1="8" X2="50" Y2="12" Stroke="#40FFFFFF" StrokeThickness="1">
+        <Line X1="50" Y1="9" X2="50" Y2="13" Stroke="#4B4E44" StrokeThickness="1">
             <Line.RenderTransform>
                 <RotateTransform Angle="30" CenterX="50" CenterY="50" />
             </Line.RenderTransform>
         </Line>
-        <Line X1="50" Y1="8" X2="50" Y2="12" Stroke="#40FFFFFF" StrokeThickness="1">
+        <Line X1="50" Y1="9" X2="50" Y2="13" Stroke="#4B4E44" StrokeThickness="1">
             <Line.RenderTransform>
                 <RotateTransform Angle="60" CenterX="50" CenterY="50" />
             </Line.RenderTransform>
         </Line>
-        <Line X1="50" Y1="8" X2="50" Y2="12" Stroke="#40FFFFFF" StrokeThickness="1">
+        <Line X1="50" Y1="9" X2="50" Y2="13" Stroke="#4B4E44" StrokeThickness="1">
             <Line.RenderTransform>
                 <RotateTransform Angle="120" CenterX="50" CenterY="50" />
             </Line.RenderTransform>
         </Line>
-        <Line X1="50" Y1="8" X2="50" Y2="12" Stroke="#40FFFFFF" StrokeThickness="1">
+        <Line X1="50" Y1="9" X2="50" Y2="13" Stroke="#4B4E44" StrokeThickness="1">
             <Line.RenderTransform>
                 <RotateTransform Angle="150" CenterX="50" CenterY="50" />
             </Line.RenderTransform>
         </Line>
-        <Line X1="50" Y1="8" X2="50" Y2="12" Stroke="#40FFFFFF" StrokeThickness="1">
+        <Line X1="50" Y1="9" X2="50" Y2="13" Stroke="#4B4E44" StrokeThickness="1">
             <Line.RenderTransform>
                 <RotateTransform Angle="210" CenterX="50" CenterY="50" />
             </Line.RenderTransform>
         </Line>
-        <Line X1="50" Y1="8" X2="50" Y2="12" Stroke="#40FFFFFF" StrokeThickness="1">
+        <Line X1="50" Y1="9" X2="50" Y2="13" Stroke="#4B4E44" StrokeThickness="1">
             <Line.RenderTransform>
                 <RotateTransform Angle="240" CenterX="50" CenterY="50" />
             </Line.RenderTransform>
         </Line>
-        <Line X1="50" Y1="8" X2="50" Y2="12" Stroke="#40FFFFFF" StrokeThickness="1">
+        <Line X1="50" Y1="9" X2="50" Y2="13" Stroke="#4B4E44" StrokeThickness="1">
             <Line.RenderTransform>
                 <RotateTransform Angle="300" CenterX="50" CenterY="50" />
             </Line.RenderTransform>
         </Line>
-        <Line X1="50" Y1="8" X2="50" Y2="12" Stroke="#40FFFFFF" StrokeThickness="1">
+        <Line X1="50" Y1="9" X2="50" Y2="13" Stroke="#4B4E44" StrokeThickness="1">
             <Line.RenderTransform>
                 <RotateTransform Angle="330" CenterX="50" CenterY="50" />
             </Line.RenderTransform>
         </Line>
 
         <!-- Hour Hand -->
-        <Line x:Name="HourHand" X1="50" Y1="50" X2="50" Y2="26" Stroke="#E2E8F0" StrokeThickness="3" StrokeStartLineCap="Round" StrokeEndLineCap="Round">
+        <Line x:Name="HourHand" X1="50" Y1="50" X2="50" Y2="28" Stroke="#DCE0D2" StrokeThickness="2.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round">
             <Line.RenderTransform>
                 <RotateTransform x:Name="HourTransform" Angle="0" CenterX="50" CenterY="50" />
             </Line.RenderTransform>
         </Line>
 
         <!-- Minute Hand -->
-        <Line x:Name="MinuteHand" X1="50" Y1="50" X2="50" Y2="16" Stroke="#F8FAFC" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round">
+        <Line x:Name="MinuteHand" X1="50" Y1="50" X2="50" Y2="18" Stroke="#F4F6EE" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round">
             <Line.RenderTransform>
                 <RotateTransform x:Name="MinuteTransform" Angle="0" CenterX="50" CenterY="50" />
             </Line.RenderTransform>
         </Line>
 
         <!-- Center Pin -->
-        <Ellipse Width="6" Height="6" Fill="#CBD5E1" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        <Ellipse Width="5" Height="5" Fill="#E2E6D8" HorizontalAlignment="Center" VerticalAlignment="Center" />
     </Grid>
 </UserControl>
