@@ -36,35 +36,55 @@ public partial class App : System.Windows.Application
     {
         base.OnStartup(e);
 
-        // 1. Single Instance Check
-        _singleInstanceMutex = new Mutex(true, MutexName, out bool isNewInstance);
-        _ownsMutex = isNewInstance;
-        if (!isNewInstance)
-        {
-            MessageBox.Show(
-                "AstriaXFloat is already running in the background. Check your system tray.",
-                "AstriaXFloat",
-                MessageBoxButton.OK,
-                MessageBoxImage.Information);
-            Shutdown();
-            return;
-        }
-
-        // 2. Global Exception Handling
-        AppDomain.CurrentDomain.UnhandledException += (s, args) =>
-        {
-            _logger?.Error("Unhandled AppDomain Exception", args.ExceptionObject as Exception);
-        };
-        DispatcherUnhandledException += (s, args) =>
-        {
-            _logger?.Error("Unhandled Dispatcher Exception", args.Exception);
-            args.Handled = true; // Prevent app crash
-        };
-
-        // 3. Initialize Core Services
+        // 1. Initialize Logger & Global Exception Handling first so nothing is lost
         _logger = new FileLoggerService();
         _logger.Info("Starting AstriaXFloat (Dynamic Windows Experience)...");
 
+        AppDomain.CurrentDomain.UnhandledException += (s, args) =>
+        {
+            _logger.Error("Unhandled AppDomain Exception", args.ExceptionObject as Exception);
+        };
+        DispatcherUnhandledException += (s, args) =>
+        {
+            _logger.Error("Unhandled Dispatcher Exception", args.Exception);
+            args.Handled = true; // Prevent app crash
+        };
+
+        // 2. Single Instance Check with abandoned mutex resilience
+        try
+        {
+            _singleInstanceMutex = new Mutex(true, MutexName, out bool isNewInstance);
+            _ownsMutex = isNewInstance;
+            if (!isNewInstance)
+            {
+                try
+                {
+                    _ownsMutex = _singleInstanceMutex.WaitOne(TimeSpan.FromMilliseconds(500), false);
+                }
+                catch (AbandonedMutexException)
+                {
+                    _ownsMutex = true;
+                }
+
+                if (!_ownsMutex)
+                {
+                    _logger.Warning("Another instance is already running; shutting down this instance.");
+                    MessageBox.Show(
+                        "AstriaXFloat is already running in the background. Check your system tray.",
+                        "AstriaXFloat",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Information);
+                    Shutdown();
+                    return;
+                }
+            }
+        }
+        catch (AbandonedMutexException)
+        {
+            _ownsMutex = true;
+        }
+
+        // 3. Initialize Core Services
         _configService = new ResilientConfigService(logger: _logger);
         _stateMachine = new IslandStateMachine(_logger);
 
