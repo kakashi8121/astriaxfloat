@@ -1,0 +1,87 @@
+<UserControl x:Class="AstriaXFloat.App.Views.Components.MediaView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:AstriaXFloat.App.Controls"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" 
+             d:DesignHeight="38" d:DesignWidth="280">
+    <Grid Margin="8,0" VerticalAlignment="Center">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Album Art Thumbnail -->
+        <Border Grid.Column="0"
+                Width="24"
+                Height="24"
+                CornerRadius="6"
+                Background="#26FFFFFF"
+                Margin="0,0,8,0"
+                VerticalAlignment="Center">
+            <Grid>
+                <!-- Fallback Note -->
+                <TextBlock Text="🎵"
+                           FontSize="11"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           Visibility="{Binding Media.AlbumArt, Converter={x:Null}}" />
+                <!-- Actual Image -->
+                <Image Source="{Binding Media.AlbumArt}"
+                       Stretch="UniformToFill"
+                       ClipToBounds="True">
+                    <Image.Clip>
+                        <RectangleGeometry RadiusX="6" RadiusY="6" Rect="0,0,24,24" />
+                    </Image.Clip>
+                </Image>
+            </Grid>
+        </Border>
+
+        <!-- Track Info -->
+        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,8,0">
+            <TextBlock Text="{Binding Media.Title}"
+                       FontFamily="Segoe UI Variable Text, Segoe UI, sans-serif"
+                       FontWeight="SemiBold"
+                       FontSize="11.5"
+                       Foreground="#F9FAFB"
+                       TextTrimming="CharacterEllipsis"
+                       MaxWidth="140" />
+            <TextBlock Text="{Binding Media.Artist}"
+                       FontFamily="Segoe UI Variable Text, Segoe UI, sans-serif"
+                       FontSize="10"
+                       Foreground="#9CA3AF"
+                       TextTrimming="CharacterEllipsis"
+                       MaxWidth="140" />
+        </StackPanel>
+
+        <!-- Soundwave Visualizer -->
+        <controls:SoundwaveVisualizer Grid.Column="2"
+                                      IsPlaying="{Binding Media.IsPlaying}"
+                                      Margin="0,0,8,0"
+                                      VerticalAlignment="Center" />
+
+        <!-- Play/Pause Micro Button -->
+        <Button Grid.Column="3"
+                Style="{StaticResource MiniCircleButtonStyle}"
+                Command="{Binding Media.PlayPauseCommand}"
+                VerticalAlignment="Center">
+            <TextBlock Text="{Binding Media.IsPlaying, ConverterParameter='⏸;▶'}"
+                       FontSize="10"
+                       Foreground="#F9FAFB">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Text" Value="▶" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Media.IsPlaying}" Value="True">
+                                <Setter Property="Text" Value="⏸" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+        </Button>
+    </Grid>
+</UserControl>
